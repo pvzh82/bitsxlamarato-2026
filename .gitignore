@@ -1,0 +1,22 @@
+.claude
+
+# Python
+backend/.venv
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# env / secrets
+.env
+.env.*
+
+# frontend
+node_modules/
+dist/
+build/
+
+# OS
+.DS_Store
