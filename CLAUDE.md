@@ -13,7 +13,6 @@ Página oficial: https://www.fib.upc.edu/ca/la-marato
 endpoints, criterios de evaluación. No inventar umbrales clínicos ni asumir datos que no se han confirmado.
 
 ## Perfil del usuario y forma de trabajar
-Usuario: estudiante de Bachillerato Internacional (IB), fuerte en matemáticas, física, programación.
 Background: Python, NumPy, SciPy, Matplotlib, Linux (Arch/CachyOS), IB Maths AA HL (cálculo, álgebra lineal).
 
 **Principio fundamental: cada línea de código debe entenderse.** El usuario NO quiere aceptar código
