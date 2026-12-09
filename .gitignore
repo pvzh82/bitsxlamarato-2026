@@ -1,8 +1,11 @@
 .claude
 .vscode
 
-# personal learning notes, not shared with team
+# personal learning notes
 learning/
+
+# PRO-ACT / patient data 
+backend/src/backend/ml/data/
 
 # Python
 backend/.venv

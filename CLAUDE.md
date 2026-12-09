@@ -99,12 +99,19 @@ no todas de golpe. Ver `docs/architecture.md` cuando exista para el detalle comp
 (backend/app, backend/ml, frontend/src, learning/, experiments/, docs/).
 
 ## Roadmap de aprendizaje (3–10 dic 2026)
-3 dic: estadística y probabilidad. 4 dic: álgebra lineal y optimización (gradient descent).
-5 dic: fundamentos de ML (over/underfitting, cross-validation, data leakage).
-6 dic: scikit-learn práctico. 7 dic: survival analysis (Kaplan-Meier, Cox).
-8 dic: competing risks y datos longitudinales. 9 dic: contexto clínico ELA (ALSFRS-R, FVC, disfagia,
-gastrostomía, VNI — fuentes autorizadas, no inventar umbrales). 10 dic: ingeniería de software
-(FastAPI, React, Git).
+| Día | Contenido |
+|---|---|
+| 3 | Estadística y probabilidad |
+| 4 | Álgebra lineal y optimización |
+| 5 | Machine Learning |
+| 6 | Scikit-learn, preprocesamiento y TypeScript |
+| 7 | Survival Analysis, evaluación de modelos y React |
+| 8 | Competing Risks, evaluación e interpretabilidad y React |
+| 9 | ELA, EDA, SQL y PostgreSQL |
+| 10 | FastAPI, Pydantic, SQLAlchemy, testing e integración |
+
+Contexto clínico ELA (ALSFRS-R, FVC, disfagia, gastrostomía, VNI) — fuentes autorizadas, no inventar
+umbrales, igual que antes.
 
 Objetivo: entendimiento, no solo generar código. El usuario debe poder defender las asunciones
 científicas y limitaciones del modelo final.
