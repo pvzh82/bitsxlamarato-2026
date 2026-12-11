@@ -1,0 +1,124 @@
+========================
+Columns from 17 files:
+========================
+
+Columns from file pro_act/F_PROACT_FVC.csv:
+Index(['subject_id', 'Subject_Liters_Trial_1', 'pct_of_Normal_Trial_1',
+       'Subject_Liters_Trial_2', 'pct_of_Normal_Trial_2',
+       'Subject_Liters_Trial_3', 'pct_of_Normal_Trial_3',
+       'Forced_Vital_Capacity_Delta', 'subject_normal',
+       'Forced_Vital_Capacity_Units'],
+      dtype='str')
+
+Columns from file pro_act/F_PROACT_SVC.csv:
+Index(['subject_id', 'Subject_Liters_Trial_1', 'pct_of_Normal_Trial_1',
+       'Subject_Liters__Trial_2_', 'pct_of_Normal_Trial_2',
+       'Subject_Liters__Trial_3_', 'pct_of_Normal_Trial_3', 'Subject_Normal',
+       'Slow_vital_Capacity_Delta', 'Slow_Vital_Capacity_Units'],
+      dtype='str')
+
+Columns from file pro_act/F_PROACT_LABS.csv:
+Index(['subject_id', 'Test_Name', 'Test_Result', 'Test_Unit',
+       'Laboratory_Delta'],
+      dtype='str')
+
+Columns from file pro_act/F_PROACT_ALSFRS.csv:
+Index(['subject_id', 'Q1_Speech', 'Q2_Salivation', 'Q3_Swallowing',
+       'Q4_Handwriting', 'Q5a_Cutting_without_Gastrostomy',
+       'Q5b_Cutting_with_Gastrostomy', 'Q6_Dressing_and_Hygiene',
+       'Q7_Turning_in_Bed', 'Q8_Walking', 'Q9_Climbing_Stairs',
+       'Q10_Respiratory', 'ALSFRS_Delta', 'ALSFRS_Total', 'ALSFRS_R_Total',
+       'R_1_Dyspnea', 'R_2_Orthopnea', 'R_3_Respiratory_Insufficiency',
+       'Mode_of_Administration', 'ALSFRS_Responded_By'],
+      dtype='str')
+
+Columns from file pro_act/F_PROACT_CONMEDS.csv:
+Index(['subject_id', 'Medication_Coded', 'Start_Delta', 'Stop_Delta', 'Dose',
+       'Unit', 'Frequency', 'Route'],
+      dtype='str')
+
+Columns from file pro_act/F_PROACT_RILUZOLE.csv:
+Index(['subject_id', 'Subject_used_Riluzole', 'Riluzole_use_Delta'], dtype='str')
+
+Columns from file pro_act/F_PROACT_DEATHDATA.csv:
+Index(['subject_id', 'Subject_Died', 'Death_Days'], dtype='str')
+
+Columns from file pro_act/F_PROACT_TREATMENT.csv:
+Index(['subject_id', 'Study_Arm', 'Treatment_Group_Delta'], dtype='str')
+
+Columns from file pro_act/F_PROACT_ALSHISTORY.csv:
+Index(['subject_id', 'Site_of_Onset___Bulbar', 'Site_of_Onset___Limb',
+       'Site_of_Onset___Limb_and_Bulbar', 'Site_of_Onset___Other',
+       'Site_of_Onset___Other_Specify', 'Site_of_Onset___Spine',
+       'Subject_ALS_History_Delta', 'Disease_Duration', 'Symptom',
+       'Symptom_Other_Specify', 'Location', 'Location_Other_Specify',
+       'Site_of_Onset', 'Onset_Delta', 'Diagnosis_Delta'],
+      dtype='str')
+
+Columns from file pro_act/F_PROACT_ELESCORIAL.csv:
+Index(['subject_id', 'el_escorial', 'delta_days'], dtype='str')
+
+Columns from file pro_act/F_PROACT_VITALSIGNS.csv:
+Index(['subject_id', 'Blood_Pressure_Diastolic',
+       'Blood_Pressure_Diastolic_Units', 'Blood_Pressure_Systolic',
+       'Blood_Pressure_Systolic_Units', 'Height', 'Height_Units', 'Pulse',
+       'Pulse_Units', 'Respiratory_Rate', 'Respiratory_Rate_Units',
+       'Temperature', 'Temperature_Units', 'Weight', 'Weight_Units',
+       'Vital_Signs_Delta', 'Baseline_Standing_BP_Diastolic',
+       'Baseline_Standing_BP_Systolic', 'Baseline_Supine_BP_Diastolic',
+       'Baseline_Supine_BP_Systolic', 'Baseline_Weight', 'Supine_Pulse',
+       'Standing_Pulse', 'Endpoint_Supine_Pulse', 'Endpoint_Standing_Pulse',
+       'Baseline_Supine_Pulse', 'Baseline_Standing_Pulse', 'Endpoint_Weight',
+       'Endpoint_Standing_BP_Diastolic', 'Endpoint_Standing_BP_Systolic',
+       'Endpoint_Supine_BP_Diastolic', 'Endpoint_Supine_BP_Systolic',
+       'Supine_BP_Diastolic', 'Supine_BP_Systolic', 'Standing_BP_Diastolic',
+       'Standing_BP_Systolic'],
+      dtype='str')
+
+Columns from file pro_act/F_PROACT_DEMOGRAPHICS.csv:
+Index(['subject_id', 'Demographics_Delta', 'Age', 'Date_of_Birth', 'Ethnicity',
+       'Race_Americ_Indian_Alaska_Native', 'Race_Asian',
+       'Race_Black_African_American', 'Race_Hawaiian_Pacific_Islander',
+       'Race_Unknown', 'Race_Caucasian', 'Race_Other', 'Race_Other_Specify',
+       'Sex'],
+      dtype='str')
+
+Columns from file pro_act/F_PROACT_ADVERSEEVENTS.csv:
+Index(['subject_id', 'Lowest_Level_Term', 'Preferred_Term', 'High_Level_Term',
+       'High_Level_Group_Term', 'System_Organ_Class', 'SOC_Abbreviation',
+       'SOC_Code', 'Severity', 'Outcome', 'Start_Date_Delta',
+       'End_Date_Delta'],
+      dtype='str')
+
+Columns from file pro_act/F_PROACT_FAMILYHISTORY.csv:
+Index(['subject_id', 'Family_History_Delta', 'Other_Specify',
+       'Family_Hx_of_ALS_Mutation', 'Family_Hx_of_ALS_Mutation_Other',
+       'Family_Hx_of_Neuro_Disease', 'Aunt', 'Aunt__Maternal_',
+       'Aunt__Paternal_', 'Cousin', 'Cousin__Paternal_', 'Cousin__Maternal_',
+       'Father', 'Grandfather', 'Grandfather__Maternal_',
+       'Grandfather__Paternal_', 'Grandmother', 'Grandmother__Maternal_',
+       'Grandmother__Paternal_', 'Mother', 'Nephew', 'Nephew__Maternal_',
+       'Nephew__Paternal_', 'Niece', 'Niece__Maternal_', 'Niece__Paternal_',
+       'Other', 'Sibling', 'Volunteer', 'Uncle', 'Uncle__Maternal_',
+       'Uncle__Paternal_', 'Family_Hx_of_Neuro_Disease_Other',
+       'Neurological_Disease', 'Neurological_Disease_Other', 'Son', 'Daughter',
+       'Sister', 'Brother'],
+      dtype='str')
+
+Columns from file pro_act/F_PROACT_NEUROFILAMENT.csv:
+Index(['subject_id', 'Collection_Delta', 'Matrix', 'Analyte', 'Result', 'Unit',
+       'Comment'],
+      dtype='str')
+
+Columns from file pro_act/F_PROACT_MUSCLESTRENGTH.csv:
+Index(['subject_id', 'Test_Name', 'Test_Category', 'Test_Location',
+       'Test_Laterality', 'MS_Delta', 'Test_trial', 'Test_Result', 'Test_Unit',
+       'Test_Break'],
+      dtype='str')
+
+Columns from file pro_act/F_PROACT_HANDGRIPSTRENGTH.csv:
+Index(['subject_id', 'Test_Name', 'Test_Category', 'Test_Location',
+       'Test_Laterality', 'MS_Delta', 'Test_trial', 'Test_Result', 'Test_Unit',
+       'Test_Setting', 'DominantHand'],
+      dtype='str')
+
