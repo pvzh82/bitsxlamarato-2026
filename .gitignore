@@ -4,8 +4,8 @@
 # personal learning notes
 learning/
 
-# PRO-ACT / patient data 
-backend/src/backend/ml/data/
+# PRO-ACT / patient data
+backend/src/backend/ml/data/pro_act
 
 # Python
 backend/.venv
