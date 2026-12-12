@@ -1,12 +1,17 @@
 export interface PatientInput {
   name: string;
   age: number;
+  sexMale: boolean;
   siteOfOnset: 'bulbar' | 'limb' | 'bulbar_and_limb';
   monthsSinceOnset: number;
   alsfrs: {
+    q1Speech: number;
+    q2Salivation: number;
     q3Swallowing: number;
-    q10Respiratory: number;
+    r1Dyspnea: number;
+    r2Orthopnea: number;
   };
+  baseWeightKg: number;
   fvcPercent: number;
   svcPercent: number;
   riluzoleUse: boolean;

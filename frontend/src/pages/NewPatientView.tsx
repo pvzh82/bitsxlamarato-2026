@@ -7,9 +7,11 @@ import { createPatient } from "../api/patients";
 const BLANK_INPUT: PatientInput = {
   name: "",
   age: 0,
+  sexMale: false,
   siteOfOnset: "bulbar",
   monthsSinceOnset: 0,
-  alsfrs: { q3Swallowing: 0, q10Respiratory: 0 },
+  alsfrs: { q1Speech: 0, q2Salivation: 0, q3Swallowing: 0, r1Dyspnea: 0, r2Orthopnea: 0 },
+  baseWeightKg: 0,
   fvcPercent: 0,
   svcPercent: 0,
   riluzoleUse: false,

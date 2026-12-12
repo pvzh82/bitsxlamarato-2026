@@ -37,6 +37,18 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
       </label>
 
       <label className={rowClass}>
+        <span>Sex</span>
+        <select
+          className={`${controlClass} w-28`}
+          value={value.sexMale ? 'male' : 'female'}
+          onChange={(e) => onChange({ ...value, sexMale: e.target.value === 'male' })}
+        >
+          <option value="female">Female</option>
+          <option value="male">Male</option>
+        </select>
+      </label>
+
+      <label className={rowClass}>
         <span>Site of onset</span>
         <select
           className={`${controlClass} w-32`}
@@ -69,6 +81,52 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
 
       <label className={rowClass}>
         <span className="flex items-center gap-1.5">
+          Q1 Speech
+          <InfoIcon
+            size={14}
+            title="ALSFRS item: speech clarity, 0 (unintelligible) to 4 (normal)."
+          />
+        </span>
+        <input
+          className={`${controlClass} w-20 text-right`}
+          type="number"
+          min={0}
+          max={4}
+          value={value.alsfrs.q1Speech}
+          onChange={(e) =>
+            onChange({
+              ...value,
+              alsfrs: { ...value.alsfrs, q1Speech: Number(e.target.value) },
+            })
+          }
+        />
+      </label>
+
+      <label className={rowClass}>
+        <span className="flex items-center gap-1.5">
+          Q2 Salivation
+          <InfoIcon
+            size={14}
+            title="ALSFRS item: excess saliva, 0 (severe drooling) to 4 (normal)."
+          />
+        </span>
+        <input
+          className={`${controlClass} w-20 text-right`}
+          type="number"
+          min={0}
+          max={4}
+          value={value.alsfrs.q2Salivation}
+          onChange={(e) =>
+            onChange({
+              ...value,
+              alsfrs: { ...value.alsfrs, q2Salivation: Number(e.target.value) },
+            })
+          }
+        />
+      </label>
+
+      <label className={rowClass}>
+        <span className="flex items-center gap-1.5">
           Q3 Swallowing
           <InfoIcon
             size={14}
@@ -95,10 +153,10 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
 
       <label className={rowClass}>
         <span className="flex items-center gap-1.5">
-          Q10 Respiratory
+          R1 Dyspnea
           <InfoIcon
             size={14}
-            title="ALSFRS item: breathing difficulty, 0 (ventilator-dependent) to 4 (none)."
+            title="ALSFRS-R item: breathlessness, 0 (constant, at rest) to 4 (none)."
           />
         </span>
         <input
@@ -106,15 +164,48 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
           type="number"
           min={0}
           max={4}
-          value={value.alsfrs.q10Respiratory}
+          value={value.alsfrs.r1Dyspnea}
           onChange={(e) =>
             onChange({
               ...value,
-              alsfrs: {
-                ...value.alsfrs,
-                q10Respiratory: Number(e.target.value),
-              },
+              alsfrs: { ...value.alsfrs, r1Dyspnea: Number(e.target.value) },
             })
+          }
+        />
+      </label>
+
+      <label className={rowClass}>
+        <span className="flex items-center gap-1.5">
+          R2 Orthopnea
+          <InfoIcon
+            size={14}
+            title="ALSFRS-R item: breathlessness lying down, 0 (unable to sleep lying down) to 4 (none)."
+          />
+        </span>
+        <input
+          className={`${controlClass} w-20 text-right`}
+          type="number"
+          min={0}
+          max={4}
+          value={value.alsfrs.r2Orthopnea}
+          onChange={(e) =>
+            onChange({
+              ...value,
+              alsfrs: { ...value.alsfrs, r2Orthopnea: Number(e.target.value) },
+            })
+          }
+        />
+      </label>
+
+      <label className={rowClass}>
+        <span>Weight (kg)</span>
+        <input
+          className={`${controlClass} w-20 text-right`}
+          type="number"
+          min={0}
+          value={value.baseWeightKg}
+          onChange={(e) =>
+            onChange({ ...value, baseWeightKg: Number(e.target.value) })
           }
         />
       </label>

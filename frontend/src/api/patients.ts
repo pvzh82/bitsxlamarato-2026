@@ -1,36 +1,35 @@
 import type { Patient, PatientInput } from "../types/patient";
 
-let patients: Patient[] = [];
+const BASE_URL = "http://localhost:8000";
 
 export async function listPatients(): Promise<Patient[]> {
-  return patients;
+  const res = await fetch(`${BASE_URL}/patients`);
+  return res.json();
 }
 
 export async function getPatient(id: string): Promise<Patient | undefined> {
-  return patients.find((p) => p.id === id);
+  const res = await fetch(`${BASE_URL}/patients/${id}`);
+  if (res.status === 404) return undefined;
+  return res.json();
 }
 
 export async function createPatient(input: PatientInput): Promise<Patient> {
-  const patient: Patient = {
-    ...input,
-    id: crypto.randomUUID(),
-    createdAt: new Date().toISOString(),
-  };
-  patients = [...patients, patient];
-  return patient;
+  const res = await fetch(`${BASE_URL}/patients`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  return res.json();
 }
 
 export async function updatePatient(
   id: string,
   input: PatientInput,
 ): Promise<Patient> {
-  const index = patients.findIndex((p) => p.id === id);
-  if (index === -1) throw new Error(`Patient ${id} not found`);
-  const updated: Patient = { ...patients[index], ...input };
-  patients = [
-    ...patients.slice(0, index),
-    updated,
-    ...patients.slice(index + 1),
-  ];
-  return updated;
+  const res = await fetch(`${BASE_URL}/patients/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  return res.json();
 }
