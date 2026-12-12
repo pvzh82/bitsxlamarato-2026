@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import PatientForm from '../components/PatientForm';
-import type { PatientInput } from '../types/patient';
+import PatientDashboard from '../components/PatientDashboard';
+import type { Patient } from '../types/patient';
 
-const DEFAULT_INPUT: PatientInput = {
+const SAMPLE_PATIENT: Patient = {
+  id: '0',
+  createdAt: new Date().toISOString(),
   name: 'Bob',
   age: 55,
   siteOfOnset: 'bulbar',
@@ -14,6 +15,5 @@ const DEFAULT_INPUT: PatientInput = {
 };
 
 export default function PatientDetailView() {
-  const [input, setInput] = useState<PatientInput>(DEFAULT_INPUT);
-  return <PatientForm value={input} onChange={setInput} />;
+  return <PatientDashboard patient={SAMPLE_PATIENT} onSaved={() => {}} />;
 }

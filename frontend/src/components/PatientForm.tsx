@@ -5,21 +5,29 @@ interface PatientFormProps {
   onChange: (next: PatientInput) => void;
 }
 
+const rowClass =
+  'flex items-center justify-between gap-3 rounded-xl border border-emerald-900/10 bg-emerald-50 px-3 py-2 text-sm text-neutral-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-50';
+
+const controlClass =
+  'min-w-0 rounded-lg border border-emerald-900/15 bg-white px-2.5 py-1.5 text-sm text-neutral-900 outline-none focus:ring-2 focus:ring-emerald-500 dark:border-emerald-700 dark:bg-[#071b14] dark:text-neutral-100';
+
 export default function PatientForm({ value, onChange }: PatientFormProps) {
   return (
-    <div className="flex flex-col gap-3">
-      <label className="flex flex-col gap-1">
-        Name
+    <div className="flex flex-col gap-2">
+      <label className={rowClass}>
+        <span>Name</span>
         <input
+          className={`${controlClass} w-28`}
           type="text"
           value={value.name}
           onChange={(e) => onChange({ ...value, name: e.target.value })}
         />
       </label>
 
-      <label className="flex flex-col gap-1">
-        Age
+      <label className={rowClass}>
+        <span>Age</span>
         <input
+          className={`${controlClass} w-20 text-right`}
           type="number"
           min={0}
           value={value.age}
@@ -27,9 +35,10 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
         />
       </label>
 
-      <label className="flex flex-col gap-1">
-        Site of onset
+      <label className={rowClass}>
+        <span>Site of onset</span>
         <select
+          className={`${controlClass} w-32`}
           value={value.siteOfOnset}
           onChange={(e) =>
             onChange({
@@ -44,9 +53,10 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
         </select>
       </label>
 
-      <label className="flex flex-col gap-1">
-        Months since onset
+      <label className={rowClass}>
+        <span>Months since onset</span>
         <input
+          className={`${controlClass} w-20 text-right`}
           type="number"
           min={0}
           value={value.monthsSinceOnset}
@@ -56,9 +66,10 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
         />
       </label>
 
-      <label className="flex flex-col gap-1">
-        Q3 Swallowing
+      <label className={rowClass}>
+        <span>Q3 Swallowing</span>
         <input
+          className={`${controlClass} w-20 text-right`}
           type="number"
           min={0}
           max={4}
@@ -75,9 +86,10 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
         />
       </label>
 
-      <label className="flex flex-col gap-1">
-        Q10 Respiratory
+      <label className={rowClass}>
+        <span>Q10 Respiratory</span>
         <input
+          className={`${controlClass} w-20 text-right`}
           type="number"
           min={0}
           max={4}
@@ -94,9 +106,10 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
         />
       </label>
 
-      <label className="flex flex-col gap-1">
-        FVC %
+      <label className={rowClass}>
+        <span>FVC %</span>
         <input
+          className={`${controlClass} w-20 text-right`}
           type="number"
           min={0}
           max={100}
@@ -107,9 +120,10 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
         />
       </label>
 
-      <label className="flex flex-col gap-1">
-        SVC %
+      <label className={rowClass}>
+        <span>SVC %</span>
         <input
+          className={`${controlClass} w-20 text-right`}
           type="number"
           min={0}
           max={100}
@@ -120,15 +134,16 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
         />
       </label>
 
-      <label className="flex items-center gap-2">
+      <label className={rowClass}>
+        <span>Riluzole use</span>
         <input
+          className="size-4 accent-emerald-600"
           type="checkbox"
           checked={value.riluzoleUse}
           onChange={(e) =>
             onChange({ ...value, riluzoleUse: e.target.checked })
           }
         />
-        Riluzole use
       </label>
     </div>
   );

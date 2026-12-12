@@ -69,7 +69,10 @@ innecesarias.
 
 **Frontend (TypeScript)**: React, Vite, Recharts.
 
-**DB**: Postgres posible, no necesaria para el prototipo inicial.
+**DB**: Postgres. Necesaria para persistir pacientes introducidos manualmente (no datos PRO-ACT —
+nunca exponer pacientes reales de ensayo clínico en la UI, ni siquiera en demo). Esquema mínimo:
+una tabla de pacientes con los campos de `PatientInput` (ver diseño de frontend), sin histórico
+longitudinal todavía. Login/autenticación se deja para el final del hackathon, versión simple.
 
 **Deploy**: Vercel (frontend), Render u otro (FastAPI) — propuesta, no confirmado.
 
@@ -117,11 +120,12 @@ Objetivo: entendimiento, no solo generar código. El usuario debe poder defender
 científicas y limitaciones del modelo final.
 
 ## Principios de desarrollo
-Prioridad: corrección científica > entendimiento matemático > reproducibilidad > interpretabilidad >
-relevancia clínica > calidad de software > UX. No construir interfaz atractiva antes de validar que el
-modelo es científicamente válido. Siempre comparar contra baseline simple. Usar splits a nivel paciente
-para evitar data leakage. Cuidado con leakage temporal — información no disponible en el momento de
-predicción.
+Prioridad: corrección científica > UX/UI > entendimiento matemático > reproducibilidad >
+interpretabilidad > relevancia clínica > calidad de software. UX/UI importa desde el principio —
+el frontend se construye en paralelo al modelo, no después. Cuidado igualmente: UX nunca por delante
+de la corrección científica — la interfaz comunica lo que el modelo realmente dice, nunca más certeza
+de la que hay. Siempre comparar contra baseline simple. Usar splits a nivel paciente para evitar data
+leakage. Cuidado con leakage temporal — información no disponible en el momento de predicción.
 
 ## Disciplina de Git
 Commits pequeños y significativos (`docs: ...`, `feat: ...`, `fix: ...`, `test: ...`).
