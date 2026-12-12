@@ -6,11 +6,11 @@ export default function NotApplicableNotice({
   ineligibleReasons,
 }: NotApplicableNoticeProps) {
   return (
-    <div className="glass-panel rounded-xl p-5">
-      <h2 className="mb-2 font-display text-lg font-semibold">
-        Not applicable
+    <div className="rounded-2xl border border-amber-400/20 bg-[#121c29] p-5 shadow-xl shadow-black/10">
+      <h2 className="mb-2 font-display text-lg font-semibold text-amber-200">
+        Prediction not available
       </h2>
-      <ul className="list-disc pl-5 text-sm text-neutral-300">
+      <ul className="list-disc space-y-1 pl-5 text-sm leading-6 text-slate-300">
         {ineligibleReasons.map((reason) => (
           <li key={reason}>{reason}</li>
         ))}

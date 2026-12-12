@@ -21,18 +21,28 @@ export default function LoginView() {
   };
 
   return (
-    <div className="mx-auto flex max-w-sm flex-col gap-4">
-      <h1 className="text-xl font-semibold">Log in</h1>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+    <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center gap-5">
+      <header>
+        <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-300">
+          BitsxMarató · Research prototype
+        </span>
+        <h1 className="mt-2 font-display text-3xl font-semibold text-white">
+          Log in
+        </h1>
+      </header>
+      <form
+        onSubmit={handleSubmit}
+        className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#121c29] p-6 shadow-xl shadow-black/10"
+      >
         <input
-          className="glass-panel rounded-lg px-3 py-2"
+          className="rounded-xl border border-white/10 bg-[#172331] px-3 py-2.5 text-sm text-white outline-none placeholder:text-slate-500 focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/10"
           type="email"
           placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
         <input
-          className="glass-panel rounded-lg px-3 py-2"
+          className="rounded-xl border border-white/10 bg-[#172331] px-3 py-2.5 text-sm text-white outline-none placeholder:text-slate-500 focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/10"
           type="password"
           placeholder="Password"
           value={password}
@@ -41,12 +51,12 @@ export default function LoginView() {
         {error && <p className="text-sm text-red-400">{error}</p>}
         <button
           type="submit"
-          className="rounded-lg bg-emerald-700 px-4 py-2 text-white"
+          className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
         >
           Log in
         </button>
       </form>
-      <p className="text-sm text-neutral-400">
+      <p className="text-center text-sm text-slate-400">
         No account?{" "}
         <Link to="/signup" className="text-emerald-400">
           Sign up

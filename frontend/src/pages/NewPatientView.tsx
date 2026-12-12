@@ -22,16 +22,39 @@ export default function NewPatientView() {
   const navigate = useNavigate();
 
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-4">
-      <h1 className="text-xl font-semibold">New patient</h1>
-      <PatientForm value={input} onChange={setInput} />
-      <button
-        type="button"
-        onClick={() => createPatient(input).then(() => navigate("/patients"))}
-        className="rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white"
-      >
-        Save
-      </button>
+    <div className="mx-auto flex max-w-4xl flex-col gap-6">
+      <header className="border-b border-white/10 pb-6">
+        <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-300">
+          New assessment
+        </span>
+        <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-white">
+          Add patient
+        </h1>
+        <p className="mt-2 text-sm text-slate-400">
+          Enter the patient information available for this assessment.
+        </p>
+      </header>
+
+      <section className="rounded-2xl border border-white/10 bg-[#121c29] p-5 shadow-xl shadow-black/10 sm:p-7">
+        <div className="mb-5 border-b border-white/10 pb-4">
+          <h2 className="font-display text-lg font-semibold text-white">
+            Patient information
+          </h2>
+          <p className="mt-1 text-xs text-slate-400">
+            Fields can be updated later from the patient record.
+          </p>
+        </div>
+        <PatientForm value={input} onChange={setInput} />
+        <div className="mt-6 flex justify-end border-t border-white/10 pt-5">
+          <button
+            type="button"
+            onClick={() => createPatient(input).then(() => navigate("/patients"))}
+            className="w-full rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-950/30 transition hover:bg-emerald-600 sm:w-auto"
+          >
+            Save patient
+          </button>
+        </div>
+      </section>
     </div>
   );
 }

@@ -68,32 +68,41 @@ export default function PatientDashboard({
   }, [input]);
 
   return (
-    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[320px_minmax(0,1fr)_320px]">
-      <aside className="glass-panel rounded-xl p-5">
-        <h2 className="mb-4 font-display text-lg font-semibold">
-          Patient details
-        </h2>
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
+      <aside className="rounded-2xl border border-white/10 bg-[#121c29] p-5 shadow-xl shadow-black/10">
+        <div className="mb-5 border-b border-white/10 pb-4">
+          <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-300">
+            Patient record
+          </span>
+          <h2 className="mt-2 font-display text-lg font-semibold text-white">
+            Patient details
+          </h2>
+        </div>
         <PatientForm value={input} onChange={setInput} />
 
         <button
           type="button"
           onClick={() => updatePatient(patient.id, input).then(onSaved)}
-          className="mt-5 w-full rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-800"
+          className="mt-5 w-full rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
         >
-          Save
+          Save changes
         </button>
       </aside>
 
       <main className="flex min-w-0 flex-col gap-4">
-        {status.kind === "loading" && <p>Loading prediction...</p>}
+        {status.kind === "loading" && (
+          <p className="rounded-xl border border-white/10 bg-[#121c29] p-5 text-sm text-slate-300">
+            Loading prediction...
+          </p>
+        )}
 
         {status.kind === "error" && (
-          <div className="glass-panel rounded-xl p-5">
-            <p>{status.message}</p>
+          <div className="rounded-2xl border border-red-400/20 bg-[#121c29] p-5">
+            <p className="text-sm text-red-200">{status.message}</p>
             <button
               type="button"
               onClick={() => setInput({ ...input })}
-              className="mt-2 rounded-lg bg-emerald-700 px-3 py-1.5 text-sm text-white"
+              className="mt-3 rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white transition hover:bg-emerald-600"
             >
               Retry
             </button>
@@ -108,17 +117,22 @@ export default function PatientDashboard({
 
         {status.kind === "ready" && status.prediction.eligible && (
           <>
-            <section className="glass-panel rounded-xl p-5">
-              <h2 className="mb-3 font-display text-lg font-semibold">
-                Risk estimate
-              </h2>
-              <p className="mb-4 font-display text-xl font-semibold">
+            <section className="rounded-2xl border border-white/10 bg-[#121c29] p-5 shadow-xl shadow-black/10 sm:p-6">
+              <div className="mb-5">
+                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-300">
+                  Individual estimate
+                </span>
+                <h2 className="mt-2 font-display text-lg font-semibold text-white">
+                  Risk estimate
+                </h2>
+              </div>
+              <p className="mb-5 font-display text-lg font-medium leading-7 text-slate-100">
                 {summarize(status.prediction)}
               </p>
               <RiskCurveChart data={status.prediction} />
             </section>
-            <aside className="glass-panel rounded-xl p-5">
-              <h2 className="mb-4 font-display text-lg font-semibold">
+            <aside className="rounded-2xl border border-white/10 bg-[#121c29] p-5 shadow-xl shadow-black/10 sm:p-6">
+              <h2 className="mb-4 font-display text-lg font-semibold text-white">
                 Factors
               </h2>
               <DriverList
@@ -130,7 +144,7 @@ export default function PatientDashboard({
         )}
 
         {status.kind === "ready" && status.prediction.warnings.length > 0 && (
-          <ul className="glass-panel rounded-lg p-3 text-sm text-amber-200">
+          <ul className="rounded-xl border border-amber-400/20 bg-amber-400/10 p-4 text-sm leading-6 text-amber-200">
             {status.prediction.warnings.map((w) => (
               <li key={w}>{w}</li>
             ))}
@@ -138,7 +152,7 @@ export default function PatientDashboard({
         )}
 
         {status.kind === "ready" && (
-          <p className="glass-panel rounded-lg p-3 text-sm text-emerald-100">
+          <p className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.06] p-4 text-sm leading-6 text-slate-300">
             {status.prediction.note}
           </p>
         )}

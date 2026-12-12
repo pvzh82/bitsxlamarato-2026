@@ -23,15 +23,16 @@ export default function RiskCurveChart({ data }: RiskCurveChartProps) {
   }));
 
   return (
-    <div>
-      <h3 className="mb-2 text-sm font-medium text-neutral-300">
+    <div className="min-w-0">
+      <h3 className="mb-2 text-sm font-medium text-slate-300">
         Probability that each event is the first to occur
       </h3>
       {data.horizonMonths !== null && data.horizonMonths < 24 && (
-        <p className="mb-2 text-xs text-neutral-400">
+        <p className="mb-3 text-xs leading-5 text-slate-400">
           Curves shown up to {data.horizonMonths} months (limit of the training follow-up).
         </p>
       )}
+      <div className="max-w-full overflow-x-auto">
       <LineChart width={500} height={300} data={chartData}>
         <XAxis dataKey="month" label={{ value: 'Months', position: 'insideBottom' }} />
         <YAxis domain={[0, 1]} tickFormatter={(v: number) => `${Math.round(v * 100)}%`} />
@@ -63,7 +64,8 @@ export default function RiskCurveChart({ data }: RiskCurveChartProps) {
           />
         )}
       </LineChart>
-      <div className="flex items-center gap-6 text-sm">
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
         <span className="flex items-center gap-1.5" style={{ color: colors.gastrostomy }}>
           <StomachIcon size={16} title="Nutrition event" />
           Nutrition event

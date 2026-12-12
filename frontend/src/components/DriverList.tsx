@@ -9,24 +9,30 @@ export default function DriverList({ drivers, driversAvailable }: DriverListProp
   const colors = useChartColors();
 
   if (!driversAvailable || drivers.length === 0) {
-    return <p className="text-sm text-neutral-400">Driver breakdown is not available for this model.</p>;
+    return (
+      <p className="text-sm leading-6 text-slate-400">
+        Driver breakdown is not available for this model.
+      </p>
+    );
   }
 
   const maxAbs = Math.max(...drivers.map((d) => Math.abs(d.contribution)));
 
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="flex flex-col gap-3">
       {drivers.map((d) => (
-        <li key={d.feature} className="flex items-center gap-2">
-          <span className="w-32">{d.feature}</span>
-          <div
-            style={{
-              width: `${(Math.abs(d.contribution) / maxAbs) * 100}%`,
-              backgroundColor:
-                d.contribution > 0 ? colors.gastrostomy : colors.niv,
-              height: '8px',
-            }}
-          />
+        <li key={d.feature} className="grid gap-2 sm:grid-cols-[minmax(120px,0.7fr)_minmax(0,1fr)] sm:items-center">
+          <span className="text-sm text-slate-300">{d.feature}</span>
+          <div className="h-2 overflow-hidden rounded-full bg-white/10">
+            <div
+              className="h-full rounded-full"
+              style={{
+                width: `${(Math.abs(d.contribution) / maxAbs) * 100}%`,
+                backgroundColor:
+                  d.contribution > 0 ? colors.gastrostomy : colors.niv,
+              }}
+            />
+          </div>
         </li>
       ))}
     </ul>

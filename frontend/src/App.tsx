@@ -13,49 +13,50 @@ import AppHeader from "./components/AppHeader";
 function App() {
   return (
     <AuthProvider>
-      <div className="min-h-screen font-sans text-neutral-100">
-        <div className="ambient-bg" />
-        <div className="mx-auto max-w-[1680px] p-4">
-          <AppHeader />
-          <Routes>
-            <Route path="/" element={<Navigate to="/home" replace />} />
-            <Route path="/login" element={<LoginView />} />
-            <Route path="/signup" element={<SignupView />} />
-            <Route
-              path="/home"
-              element={
-                <RequireAuth>
-                  <HomeView />
-                </RequireAuth>
-              }
-            />
-            <Route
-              path="/patients"
-              element={
-                <RequireAuth>
-                  <PatientListView />
-                </RequireAuth>
-              }
-            />
-            <Route
-              path="/patients/new"
-              element={
-                <RequireAuth>
-                  <NewPatientView />
-                </RequireAuth>
-              }
-            />
-            <Route
-              path="/patients/:id"
-              element={
-                <RequireAuth>
-                  <PatientDetailView />
-                </RequireAuth>
-              }
-            />
-            <Route path="/family-view" element={<FamilyViewStub />} />
-          </Routes>
-        </div>
+      <div className="min-h-screen bg-[#0b121c] font-sans text-slate-100">
+        <AppHeader />
+        <main className="min-h-screen px-4 pb-24 pt-20 md:ml-64 md:px-8 md:pb-8 md:pt-8">
+          <div className="mx-auto max-w-[1440px]">
+            <Routes>
+              <Route path="/" element={<Navigate to="/home" replace />} />
+              <Route path="/login" element={<LoginView />} />
+              <Route path="/signup" element={<SignupView />} />
+              <Route
+                path="/home"
+                element={
+                  <RequireAuth>
+                    <HomeView />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/patients"
+                element={
+                  <RequireAuth>
+                    <PatientListView />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/patients/new"
+                element={
+                  <RequireAuth>
+                    <NewPatientView />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/patients/:id"
+                element={
+                  <RequireAuth>
+                    <PatientDetailView />
+                  </RequireAuth>
+                }
+              />
+              <Route path="/family-view" element={<FamilyViewStub />} />
+            </Routes>
+          </div>
+        </main>
       </div>
     </AuthProvider>
   );

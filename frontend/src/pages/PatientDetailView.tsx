@@ -13,8 +13,20 @@ export default function PatientDetailView() {
     getPatient(id).then((p) => setPatient(p ?? undefined));
   }, [id]);
 
-  if (patient === null) return <p>Loading...</p>;
-  if (patient === undefined) return <p>Patient not found</p>;
+  if (patient === null) {
+    return (
+      <p className="rounded-xl border border-white/10 bg-[#121c29] p-5 text-sm text-slate-300">
+        Loading patient record...
+      </p>
+    );
+  }
+  if (patient === undefined) {
+    return (
+      <p className="rounded-xl border border-white/10 bg-[#121c29] p-5 text-sm text-slate-300">
+        Patient not found.
+      </p>
+    );
+  }
 
   return <PatientDashboard patient={patient} onSaved={setPatient} />;
 }

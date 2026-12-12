@@ -7,10 +7,10 @@ interface PatientFormProps {
 }
 
 const rowClass =
-  'flex items-center justify-between gap-3 rounded-xl border border-emerald-900/10 bg-emerald-50 px-3 py-2 text-sm text-neutral-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-50';
+  'flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#172331] px-3 py-2 text-sm text-slate-200';
 
 const controlClass =
-  'min-w-0 rounded-lg border border-emerald-900/15 bg-white px-2.5 py-1.5 text-sm text-neutral-900 outline-none focus:ring-2 focus:ring-emerald-500 dark:border-emerald-700 dark:bg-[#071b14] dark:text-neutral-100';
+  'min-w-0 rounded-lg border border-white/10 bg-[#0f1925] px-2.5 py-1.5 text-sm text-slate-100 outline-none focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/20';
 
 export default function PatientForm({ value, onChange }: PatientFormProps) {
   const pulmonaryMissing = value.fvcPercent === null && value.svcPercent === null;
