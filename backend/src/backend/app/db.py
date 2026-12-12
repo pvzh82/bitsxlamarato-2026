@@ -19,11 +19,11 @@ def init_db() -> None:
                 q1_speech INTEGER NOT NULL,
                 q2_salivation INTEGER NOT NULL,
                 q3_swallowing INTEGER NOT NULL,
-                r1_dyspnea INTEGER NOT NULL,
-                r2_orthopnea INTEGER NOT NULL,
-                base_weight_kg NUMERIC NOT NULL,
-                fvc_percent NUMERIC NOT NULL,
-                svc_percent NUMERIC NOT NULL,
+                r1_dyspnea INTEGER,
+                r2_orthopnea INTEGER,
+                base_weight_kg NUMERIC,
+                fvc_percent NUMERIC,
+                svc_percent NUMERIC,
                 riluzole_use BOOLEAN NOT NULL,
                 created_at TIMESTAMPTZ NOT NULL DEFAULT now()
             )

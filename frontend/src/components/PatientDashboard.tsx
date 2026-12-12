@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import PatientForm from "./PatientForm";
 import RiskCurveChart from "./RiskCurveChart";
 import DriverList from "./DriverList";
+import NotApplicableNotice from "./NotApplicableNotice";
 import { updatePatient } from "../api/patients";
-import { getPrediction } from "../api/prediction";
+import { getPrediction, PredictionInputError } from "../api/prediction";
 import type {
   Patient,
   PatientInput,
@@ -15,33 +16,56 @@ interface PatientDashboardProps {
   onSaved: (patient: Patient) => void;
 }
 
-function summarize(prediction: PredictionResponse): string {
+function summarize(
+  prediction: PredictionResponse & { eligible: true },
+): string {
   const { timesMonths, cifGastrostomy, cifNiv } = prediction;
-
   for (let i = 0; i < timesMonths.length; i++) {
     if (cifGastrostomy[i] > cifNiv[i]) {
-      return `At ${timesMonths[i]} months, gastrostomy risk exceeds NIV risk`;
+      return `At ${timesMonths[i]} months, nutrition-event risk exceeds respiratory-event risk`;
     }
     if (cifNiv[i] > cifGastrostomy[i]) {
-      return `At ${timesMonths[i]} months, NIV risk exceeds gastrostomy risk`;
+      return `At ${timesMonths[i]} months, respiratory-event risk exceeds nutrition-event risk`;
     }
   }
-
-  return "Similar risk between gastrostomy and NIV";
+  return "Similar risk between nutrition and respiratory events";
 }
+
+type Status =
+  | { kind: "loading" }
+  | { kind: "error"; message: string }
+  | { kind: "ready"; prediction: PredictionResponse };
 
 export default function PatientDashboard({
   patient,
   onSaved,
 }: PatientDashboardProps) {
   const [input, setInput] = useState<PatientInput>(patient);
-  const [prediction, setPrediction] = useState<PredictionResponse | null>(null);
+  const [status, setStatus] = useState<Status>({ kind: "loading" });
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    getPrediction(input).then(setPrediction);
+    const timeout = setTimeout(() => {
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+      setStatus({ kind: "loading" });
+      getPrediction(input, controller.signal)
+        .then((prediction) => {
+          if (!controller.signal.aborted)
+            setStatus({ kind: "ready", prediction });
+        })
+        .catch((err) => {
+          if (controller.signal.aborted) return;
+          const message =
+            err instanceof PredictionInputError
+              ? "Invalid input — check the form."
+              : "Could not reach the prediction service.";
+          setStatus({ kind: "error", message });
+        });
+    }, 400);
+    return () => clearTimeout(timeout);
   }, [input]);
-
-  if (!prediction) return null;
 
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-[320px_minmax(0,1fr)_320px]">
@@ -61,25 +85,64 @@ export default function PatientDashboard({
       </aside>
 
       <main className="flex min-w-0 flex-col gap-4">
-        <section className="glass-panel rounded-xl p-5">
-          <h2 className="mb-3 font-display text-lg font-semibold">
-            Risk estimate
-          </h2>
-          <p className="mb-4 font-display text-xl font-semibold">
-            {summarize(prediction)}
+        {status.kind === "loading" && <p>Loading prediction...</p>}
+
+        {status.kind === "error" && (
+          <div className="glass-panel rounded-xl p-5">
+            <p>{status.message}</p>
+            <button
+              type="button"
+              onClick={() => setInput({ ...input })}
+              className="mt-2 rounded-lg bg-emerald-700 px-3 py-1.5 text-sm text-white"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
+        {status.kind === "ready" && !status.prediction.eligible && (
+          <NotApplicableNotice
+            ineligibleReasons={status.prediction.ineligibleReasons}
+          />
+        )}
+
+        {status.kind === "ready" && status.prediction.eligible && (
+          <>
+            <section className="glass-panel rounded-xl p-5">
+              <h2 className="mb-3 font-display text-lg font-semibold">
+                Risk estimate
+              </h2>
+              <p className="mb-4 font-display text-xl font-semibold">
+                {summarize(status.prediction)}
+              </p>
+              <RiskCurveChart data={status.prediction} />
+            </section>
+            <aside className="glass-panel rounded-xl p-5">
+              <h2 className="mb-4 font-display text-lg font-semibold">
+                Factors
+              </h2>
+              <DriverList
+                drivers={status.prediction.drivers}
+                driversAvailable={status.prediction.driversAvailable}
+              />
+            </aside>
+          </>
+        )}
+
+        {status.kind === "ready" && status.prediction.warnings.length > 0 && (
+          <ul className="glass-panel rounded-lg p-3 text-sm text-amber-200">
+            {status.prediction.warnings.map((w) => (
+              <li key={w}>{w}</li>
+            ))}
+          </ul>
+        )}
+
+        {status.kind === "ready" && (
+          <p className="glass-panel rounded-lg p-3 text-sm text-emerald-100">
+            {status.prediction.note}
           </p>
-          <RiskCurveChart data={prediction} />
-        </section>
-
-        <p className="glass-panel rounded-lg p-3 text-sm text-emerald-100">
-          Prediction is simulated and based on a model in development.
-        </p>
+        )}
       </main>
-
-      <aside className="glass-panel rounded-xl p-5">
-        <h2 className="mb-4 font-display text-lg font-semibold">Factors</h2>
-        <DriverList drivers={prediction.drivers} />
-      </aside>
     </div>
   );
 }

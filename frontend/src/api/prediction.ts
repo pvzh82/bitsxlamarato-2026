@@ -1,32 +1,31 @@
 import type { PatientInput, PredictionResponse } from "../types/patient";
+import { getPrediction as getMockPrediction } from "./mockPrediction";
 
-const TIMES_MONTHS = [0, 6, 12, 18, 24];
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+const USE_MOCK = import.meta.env.VITE_USE_MOCK === "true";
+
+export class PredictionInputError extends Error {
+  body: unknown;
+  constructor(body: unknown) {
+    super("Invalid prediction input");
+    this.body = body;
+  }
+}
 
 export async function getPrediction(
   input: PatientInput,
+  signal?: AbortSignal,
 ): Promise<PredictionResponse> {
-  const respiratoryScore = (4 - input.alsfrs.r1Dyspnea + (4 - input.alsfrs.r2Orthopnea)) / 2;
-  const gastroRate = 0.02 + (4 - input.alsfrs.q3Swallowing) * 0.015;
-  const nivRate =
-    0.02 + respiratoryScore * 0.012 + Math.max(0, 70 - input.fvcPercent) * 0.001;
+  if (USE_MOCK) return getMockPrediction(input);
 
-  const cifGastrostomy = TIMES_MONTHS.map((t) => 1 - Math.exp(-gastroRate * t));
-  const cifNiv = TIMES_MONTHS.map((t) => 1 - Math.exp(-nivRate * t));
-
-  const drivers = [
-    {
-      feature: "Q3 Swallowing",
-      contribution: (4 - input.alsfrs.q3Swallowing) * 0.1,
-    },
-    {
-      feature: "R1 Dyspnea / R2 Orthopnea",
-      contribution: -respiratoryScore * 0.1,
-    },
-    {
-      feature: "FVC %",
-      contribution: -Math.max(0, 70 - input.fvcPercent) * 0.01,
-    },
-  ];
-
-  return { timesMonths: TIMES_MONTHS, cifGastrostomy, cifNiv, drivers };
+  const { name: _name, riluzoleUse: _riluzole, ...modelInput } = input;
+  const res = await fetch(`${API_URL}/predict`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(modelInput),
+    signal,
+  });
+  if (res.status === 422) throw new PredictionInputError(await res.json());
+  if (!res.ok) throw new Error(`Prediction failed (${res.status})`);
+  return res.json();
 }

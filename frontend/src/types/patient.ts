@@ -8,12 +8,12 @@ export interface PatientInput {
     q1Speech: number;
     q2Salivation: number;
     q3Swallowing: number;
-    r1Dyspnea: number;
-    r2Orthopnea: number;
+    r1Dyspnea: number | null;
+    r2Orthopnea: number | null;
   };
-  baseWeightKg: number;
-  fvcPercent: number;
-  svcPercent: number;
+  baseWeightKg: number | null;
+  fvcPercent: number | null;
+  svcPercent: number | null;
   riluzoleUse: boolean;
 }
 
@@ -22,9 +22,27 @@ export interface Patient extends PatientInput {
   createdAt: string;
 }
 
-export interface PredictionResponse {
-  timesMonths: number[];
-  cifGastrostomy: number[];
-  cifNiv: number[];
-  drivers: { feature: string; contribution: number }[];
+interface PredictionBase {
+  ineligibleReasons: string[];
+  warnings: string[];
+  models: Record<string, string>;
+  note: string;
 }
+
+export type PredictionResponse =
+  | (PredictionBase & { eligible: false })
+  | (PredictionBase & {
+      eligible: true;
+      timesMonths: number[];
+      cifGastrostomy: number[];
+      cifNiv: number[];
+      cifDeath: number[] | null;
+      horizonMonths: number | null;
+      competingEventsModeled: string[];
+      nutritionRiskScore: number;
+      respiratoryRiskScore: number;
+      nutritionPercentile: number | null;
+      respiratoryPercentile: number | null;
+      drivers: { feature: string; contribution: number }[];
+      driversAvailable: boolean;
+    });

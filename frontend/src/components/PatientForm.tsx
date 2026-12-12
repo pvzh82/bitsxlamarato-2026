@@ -13,6 +13,8 @@ const controlClass =
   'min-w-0 rounded-lg border border-emerald-900/15 bg-white px-2.5 py-1.5 text-sm text-neutral-900 outline-none focus:ring-2 focus:ring-emerald-500 dark:border-emerald-700 dark:bg-[#071b14] dark:text-neutral-100';
 
 export default function PatientForm({ value, onChange }: PatientFormProps) {
+  const pulmonaryMissing = value.fvcPercent === null && value.svcPercent === null;
+
   return (
     <div className="flex flex-col gap-2">
       <label className={rowClass}>
@@ -30,7 +32,8 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
         <input
           className={`${controlClass} w-20 text-right`}
           type="number"
-          min={0}
+          min={1}
+          max={120}
           value={value.age}
           onChange={(e) => onChange({ ...value, age: Number(e.target.value) })}
         />
@@ -71,7 +74,8 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
         <input
           className={`${controlClass} w-20 text-right`}
           type="number"
-          min={0}
+          min={0.1}
+          step={0.1}
           value={value.monthsSinceOnset}
           onChange={(e) =>
             onChange({ ...value, monthsSinceOnset: Number(e.target.value) })
@@ -156,22 +160,38 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
           R1 Dyspnea
           <InfoIcon
             size={14}
-            title="ALSFRS-R item: breathlessness, 0 (constant, at rest) to 4 (none)."
+            title="ALSFRS-R item: breathlessness, 0 (constant, at rest) to 4 (none). ALSFRS-R only; mark Unknown if not assessed."
           />
         </span>
-        <input
-          className={`${controlClass} w-20 text-right`}
-          type="number"
-          min={0}
-          max={4}
-          value={value.alsfrs.r1Dyspnea}
-          onChange={(e) =>
-            onChange({
-              ...value,
-              alsfrs: { ...value.alsfrs, r1Dyspnea: Number(e.target.value) },
-            })
-          }
-        />
+        <span className="flex items-center gap-2">
+          <input
+            className={`${controlClass} w-16 text-right`}
+            type="number"
+            min={0}
+            max={4}
+            disabled={value.alsfrs.r1Dyspnea === null}
+            value={value.alsfrs.r1Dyspnea ?? ''}
+            onChange={(e) =>
+              onChange({
+                ...value,
+                alsfrs: { ...value.alsfrs, r1Dyspnea: Number(e.target.value) },
+              })
+            }
+          />
+          <label className="flex items-center gap-1 text-xs">
+            <input
+              type="checkbox"
+              checked={value.alsfrs.r1Dyspnea === null}
+              onChange={(e) =>
+                onChange({
+                  ...value,
+                  alsfrs: { ...value.alsfrs, r1Dyspnea: e.target.checked ? null : 0 },
+                })
+              }
+            />
+            Unknown
+          </label>
+        </span>
       </label>
 
       <label className={rowClass}>
@@ -179,35 +199,64 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
           R2 Orthopnea
           <InfoIcon
             size={14}
-            title="ALSFRS-R item: breathlessness lying down, 0 (unable to sleep lying down) to 4 (none)."
+            title="ALSFRS-R item: breathlessness lying down, 0 (unable to sleep lying down) to 4 (none). ALSFRS-R only; mark Unknown if not assessed."
           />
         </span>
-        <input
-          className={`${controlClass} w-20 text-right`}
-          type="number"
-          min={0}
-          max={4}
-          value={value.alsfrs.r2Orthopnea}
-          onChange={(e) =>
-            onChange({
-              ...value,
-              alsfrs: { ...value.alsfrs, r2Orthopnea: Number(e.target.value) },
-            })
-          }
-        />
+        <span className="flex items-center gap-2">
+          <input
+            className={`${controlClass} w-16 text-right`}
+            type="number"
+            min={0}
+            max={4}
+            disabled={value.alsfrs.r2Orthopnea === null}
+            value={value.alsfrs.r2Orthopnea ?? ''}
+            onChange={(e) =>
+              onChange({
+                ...value,
+                alsfrs: { ...value.alsfrs, r2Orthopnea: Number(e.target.value) },
+              })
+            }
+          />
+          <label className="flex items-center gap-1 text-xs">
+            <input
+              type="checkbox"
+              checked={value.alsfrs.r2Orthopnea === null}
+              onChange={(e) =>
+                onChange({
+                  ...value,
+                  alsfrs: { ...value.alsfrs, r2Orthopnea: e.target.checked ? null : 0 },
+                })
+              }
+            />
+            Unknown
+          </label>
+        </span>
       </label>
 
       <label className={rowClass}>
         <span>Weight (kg)</span>
-        <input
-          className={`${controlClass} w-20 text-right`}
-          type="number"
-          min={0}
-          value={value.baseWeightKg}
-          onChange={(e) =>
-            onChange({ ...value, baseWeightKg: Number(e.target.value) })
-          }
-        />
+        <span className="flex items-center gap-2">
+          <input
+            className={`${controlClass} w-16 text-right`}
+            type="number"
+            min={20}
+            disabled={value.baseWeightKg === null}
+            value={value.baseWeightKg ?? ''}
+            onChange={(e) =>
+              onChange({ ...value, baseWeightKg: Number(e.target.value) })
+            }
+          />
+          <label className="flex items-center gap-1 text-xs">
+            <input
+              type="checkbox"
+              checked={value.baseWeightKg === null}
+              onChange={(e) =>
+                onChange({ ...value, baseWeightKg: e.target.checked ? null : 20 })
+              }
+            />
+            Unknown
+          </label>
+        </span>
       </label>
 
       <label className={rowClass}>
@@ -216,10 +265,14 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
           className={`${controlClass} w-20 text-right`}
           type="number"
           min={0}
-          max={100}
-          value={value.fvcPercent}
+          max={160}
+          value={value.fvcPercent ?? ''}
+          placeholder="—"
           onChange={(e) =>
-            onChange({ ...value, fvcPercent: Number(e.target.value) })
+            onChange({
+              ...value,
+              fvcPercent: e.target.value === '' ? null : Number(e.target.value),
+            })
           }
         />
       </label>
@@ -230,13 +283,23 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
           className={`${controlClass} w-20 text-right`}
           type="number"
           min={0}
-          max={100}
-          value={value.svcPercent}
+          max={160}
+          value={value.svcPercent ?? ''}
+          placeholder="—"
           onChange={(e) =>
-            onChange({ ...value, svcPercent: Number(e.target.value) })
+            onChange({
+              ...value,
+              svcPercent: e.target.value === '' ? null : Number(e.target.value),
+            })
           }
         />
       </label>
+      <p className="text-xs text-neutral-400">
+        If both are entered, FVC is used.
+        {pulmonaryMissing && (
+          <span className="ml-1 text-amber-500">Enter FVC or SVC — at least one is required.</span>
+        )}
+      </p>
 
       <label className={rowClass}>
         <span>Riluzole use</span>

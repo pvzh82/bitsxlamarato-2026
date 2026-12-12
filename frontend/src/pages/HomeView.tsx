@@ -17,16 +17,22 @@ export default function HomeView() {
 
   useEffect(() => {
     listPatients().then(async (patients) => {
-      const results = await Promise.all(
+      const settled = await Promise.allSettled(
         patients.map(async (patient) => {
           const prediction = await getPrediction(patient);
-          return { patient, monthsToEvent: monthsToNearestEvent(prediction) };
+          if (!prediction.eligible) return null;
+          const monthsToEvent = monthsToNearestEvent(prediction);
+          if (monthsToEvent === null) return null;
+          return { patient, monthsToEvent };
         }),
       );
-      const filtered = results.filter(
-        (r): r is Alert =>
-          r.monthsToEvent !== null && r.monthsToEvent <= ALERT_HORIZON_MONTHS,
-      );
+      const filtered = settled
+        .filter(
+          (r): r is PromiseFulfilledResult<Alert> =>
+            r.status === "fulfilled" && r.value !== null,
+        )
+        .map((r) => r.value)
+        .filter((a) => a.monthsToEvent <= ALERT_HORIZON_MONTHS);
       filtered.sort((a, b) => a.monthsToEvent - b.monthsToEvent);
       setAlerts(filtered);
     });

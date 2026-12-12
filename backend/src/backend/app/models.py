@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Literal, Optional
 
 from pydantic import BaseModel
 
@@ -7,8 +7,8 @@ class AlsfrsScores(BaseModel):
     q1Speech: int
     q2Salivation: int
     q3Swallowing: int
-    r1Dyspnea: int
-    r2Orthopnea: int
+    r1Dyspnea: Optional[int] = None
+    r2Orthopnea: Optional[int] = None
 
 
 class PatientInput(BaseModel):
@@ -18,9 +18,9 @@ class PatientInput(BaseModel):
     siteOfOnset: Literal["bulbar", "limb", "bulbar_and_limb"]
     monthsSinceOnset: float
     alsfrs: AlsfrsScores
-    baseWeightKg: float
-    fvcPercent: float
-    svcPercent: float
+    baseWeightKg: Optional[float] = None
+    fvcPercent: Optional[float] = None
+    svcPercent: Optional[float] = None
     riluzoleUse: bool
 
 

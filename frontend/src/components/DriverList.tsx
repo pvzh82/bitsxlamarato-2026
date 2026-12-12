@@ -1,12 +1,17 @@
-import type { PredictionResponse } from '../types/patient';
 import { useChartColors } from '../hooks/useChartColors';
 
 interface DriverListProps {
-  drivers: PredictionResponse['drivers'];
+  drivers: { feature: string; contribution: number }[];
+  driversAvailable: boolean;
 }
 
-export default function DriverList({ drivers }: DriverListProps) {
+export default function DriverList({ drivers, driversAvailable }: DriverListProps) {
   const colors = useChartColors();
+
+  if (!driversAvailable || drivers.length === 0) {
+    return <p className="text-sm text-neutral-400">Driver breakdown is not available for this model.</p>;
+  }
+
   const maxAbs = Math.max(...drivers.map((d) => Math.abs(d.contribution)));
 
   return (

@@ -21,10 +21,10 @@ export default function AppHeader() {
       </nav>
 
       <span className="flex items-center gap-1.5 rounded-full border border-white/30 px-3 py-1 text-xs font-medium">
-        Simulated model · Research use only
+        Research prototype · Not validated
         <InfoIcon
           size={14}
-          title="This prediction comes from a model still in development. Not a clinical recommendation."
+          title="Research prototype, not validated for clinical use."
         />
       </span>
     </header>
