@@ -1,4 +1,5 @@
 export interface PatientInput {
+  name: string;
   age: number;
   siteOfOnset: 'bulbar' | 'limb' | 'bulbar_and_limb';
   monthsSinceOnset: number;
