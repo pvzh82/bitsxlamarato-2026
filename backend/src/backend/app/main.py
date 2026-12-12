@@ -1,8 +1,11 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
+from .db import init_db
+from .models import Patient, PatientInput
+from .patients_repo import create_patient, get_patient, list_patients, update_patient
 from .predict import MODEL_DIR, Predictor
 from .predict import router as predict_router
 
@@ -11,6 +14,7 @@ from .predict import router as predict_router
 async def lifespan(app: FastAPI):
     # Fail fast at startup if a bundle is missing or does not match the API's features.
     app.state.predictor = Predictor.load(MODEL_DIR)
+    init_db()
     yield
 
 
@@ -31,3 +35,29 @@ app.include_router(predict_router)
 @app.get("/health")
 def health(request: Request):
     return {"status": "ok", **request.app.state.predictor.describe()}
+
+
+@app.get("/patients")
+def list_patients_endpoint() -> list[Patient]:
+    return list_patients()
+
+
+@app.get("/patients/{id}")
+def get_patient_endpoint(id: str) -> Patient:
+    patient = get_patient(id)
+    if patient is None:
+        raise HTTPException(status_code=404)
+    return patient
+
+
+@app.post("/patients")
+def create_patient_endpoint(input: PatientInput) -> Patient:
+    return create_patient(input)
+
+
+@app.put("/patients/{id}")
+def update_patient_endpoint(id: str, input: PatientInput) -> Patient:
+    patient = update_patient(id, input)
+    if patient is None:
+        raise HTTPException(status_code=404)
+    return patient

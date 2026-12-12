@@ -56,7 +56,17 @@ def list_patients() -> list[Patient]:
         return [_row_to_patient(row) for row in rows]
 
 
+def _is_valid_uuid(id: str) -> bool:
+    try:
+        uuid.UUID(id)
+        return True
+    except ValueError:
+        return False
+
+
 def get_patient(id: str) -> Patient | None:
+    if not _is_valid_uuid(id):
+        return None
     with get_connection() as conn:
         row = conn.execute(
             f"SELECT {COLUMNS} FROM patients WHERE id = %s", (id,)
@@ -99,6 +109,8 @@ def create_patient(input: PatientInput) -> Patient:
 
 
 def update_patient(id: str, input: PatientInput) -> Patient | None:
+    if not _is_valid_uuid(id):
+        return None
     with get_connection() as conn:
         result = conn.execute(
             """
