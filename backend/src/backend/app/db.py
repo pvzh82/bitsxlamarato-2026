@@ -37,3 +37,6 @@ def init_db() -> None:
                 created_at TIMESTAMPTZ NOT NULL DEFAULT now()
             )
         """)
+        conn.execute(
+            "ALTER TABLE patients ADD COLUMN IF NOT EXISTS doctor_id UUID REFERENCES doctors(id)"
+        )

@@ -50,9 +50,11 @@ COLUMNS = """id, name, age, sex_male, site_of_onset, months_since_onset,
              base_weight_kg, fvc_percent, svc_percent, riluzole_use, created_at"""
 
 
-def list_patients() -> list[Patient]:
+def list_patients(doctor_id: str) -> list[Patient]:
     with get_connection() as conn:
-        rows = conn.execute(f"SELECT {COLUMNS} FROM patients").fetchall()
+        rows = conn.execute(
+            f"SELECT {COLUMNS} FROM patients WHERE doctor_id = %s", (doctor_id,)
+        ).fetchall()
         return [_row_to_patient(row) for row in rows]
 
 
@@ -64,29 +66,31 @@ def _is_valid_uuid(id: str) -> bool:
         return False
 
 
-def get_patient(id: str) -> Patient | None:
+def get_patient(doctor_id: str, id: str) -> Patient | None:
     if not _is_valid_uuid(id):
         return None
     with get_connection() as conn:
         row = conn.execute(
-            f"SELECT {COLUMNS} FROM patients WHERE id = %s", (id,)
+            f"SELECT {COLUMNS} FROM patients WHERE id = %s AND doctor_id = %s",
+            (id, doctor_id),
         ).fetchone()
         return _row_to_patient(row) if row else None
 
 
-def create_patient(input: PatientInput) -> Patient:
+def create_patient(doctor_id: str, input: PatientInput) -> Patient:
     new_id = str(uuid.uuid4())
     with get_connection() as conn:
         conn.execute(
             """
             INSERT INTO patients
-                (id, name, age, sex_male, site_of_onset, months_since_onset,
+                (id, doctor_id, name, age, sex_male, site_of_onset, months_since_onset,
                  q1_speech, q2_salivation, q3_swallowing, r1_dyspnea, r2_orthopnea,
                  base_weight_kg, fvc_percent, svc_percent, riluzole_use)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             (
                 new_id,
+                doctor_id,
                 input.name,
                 input.age,
                 input.sexMale,
@@ -103,12 +107,12 @@ def create_patient(input: PatientInput) -> Patient:
                 input.riluzoleUse,
             ),
         )
-    patient = get_patient(new_id)
+    patient = get_patient(doctor_id, new_id)
     assert patient is not None
     return patient
 
 
-def update_patient(id: str, input: PatientInput) -> Patient | None:
+def update_patient(doctor_id: str, id: str, input: PatientInput) -> Patient | None:
     if not _is_valid_uuid(id):
         return None
     with get_connection() as conn:
@@ -120,7 +124,7 @@ def update_patient(id: str, input: PatientInput) -> Patient | None:
                 q3_swallowing = %s, r1_dyspnea = %s, r2_orthopnea = %s,
                 base_weight_kg = %s, fvc_percent = %s, svc_percent = %s,
                 riluzole_use = %s
-            WHERE id = %s
+            WHERE id = %s AND doctor_id = %s
             """,
             (
                 input.name,
@@ -138,8 +142,9 @@ def update_patient(id: str, input: PatientInput) -> Patient | None:
                 input.svcPercent,
                 input.riluzoleUse,
                 id,
+                doctor_id,
             ),
         )
         if result.rowcount == 0:
             return None
-    return get_patient(id)
+    return get_patient(doctor_id, id)
