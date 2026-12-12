@@ -3,6 +3,8 @@
 Models:
   A: time to first nutrition event (N)   -> event_observed_N
   B: time to first respiratory event (R) -> event_observed_R
+  C: time to death as first event (D)    -> event_observed_D  (competing event; used
+     only to build competing-risks cumulative incidence curves for A and B)
 
 What the saved models output:
   A cause-specific relative-risk SCORE (higher = earlier event, other events
@@ -75,9 +77,7 @@ def prepare(df):
         print("Onset_Delta median < 0 -> symptom_duration_days = -Onset_Delta")
     else:
         df["symptom_duration_days"] = df["Onset_Delta"]
-        print(
-            "WARNING: Onset_Delta median >= 0; used as-is. Check its sign convention."
-        )
+        print("WARNING: Onset_Delta median >= 0; used as-is. Check its sign convention.")
     assert (df["event_time_months"] > 0).all(), "Non-positive follow-up time in cohort"
     return df
 
@@ -94,9 +94,8 @@ def check_structural_missingness(df):
         .unstack(fill_value=0)
         .round(3)
     )
-    print(
-        "First-event distribution by R_1 missingness (0=censored, 1=N, 2=R, 3=death):"
-    )
+    print("First-event distribution by R_1 missingness "
+          "(0=censored, 1=N, 2=R, 3=death):")
     print(rates.to_string())
 
 
@@ -104,9 +103,7 @@ def check_structural_missingness(df):
 def make_imputer():
     # Missingness indicators keep structural missingness visible to the model;
     # keep_empty_features keeps shapes stable if a column is all-NaN in a fold.
-    return SimpleImputer(
-        strategy="median", add_indicator=True, keep_empty_features=True
-    )
+    return SimpleImputer(strategy="median", add_indicator=True, keep_empty_features=True)
 
 
 def make_cox():
@@ -173,11 +170,11 @@ def cv_select(X_train, y_train, strata):
             model = factory()
             model.fit(X_train.iloc[fit_idx], y_train[fit_idx])
             risk = model.predict(X_train.iloc[val_idx])
-            scores[name].append(uno_c(y_train[fit_idx], y_train[val_idx], risk, tau))
+            scores[name].append(
+                uno_c(y_train[fit_idx], y_train[val_idx], risk, tau)
+            )
     for name, vals in scores.items():
-        print(
-            f"  CV Uno C  {name:6s}: {np.mean(vals):.4f} +/- {np.std(vals, ddof=1):.4f}"
-        )
+        print(f"  CV Uno C  {name:6s}: {np.mean(vals):.4f} +/- {np.std(vals, ddof=1):.4f}")
 
     diff = np.array(scores["RSF"]) - np.array(scores["CoxPH"])
     se = diff.std(ddof=1) / np.sqrt(len(diff))
@@ -186,16 +183,41 @@ def cv_select(X_train, y_train, strata):
     return chosen
 
 
+# ---------------------------------------------------------------- serving metadata
+CONTINUOUS_FEATURES = ["Age", "symptom_duration_days", "base_weight_kg", "baseline_fvc_pct"]
+
+
+def reference_score_quantiles(chosen, X, y, strata):
+    """101 quantiles of OUT-OF-FOLD scores of the chosen model.
+
+    Out-of-fold, because in-sample scores of a forest are more extreme than the
+    scores a new patient gets. Only quantiles are stored (no per-patient values).
+    The API uses them to turn a raw score into a percentile.
+    """
+    scores = np.empty(len(X))
+    skf = StratifiedKFold(N_SPLITS, shuffle=True, random_state=SEED)
+    for fit_idx, val_idx in skf.split(X, strata):
+        m = MODEL_FACTORIES[chosen]().fit(X.iloc[fit_idx], y[fit_idx])
+        scores[val_idx] = m.predict(X.iloc[val_idx])
+    return np.percentile(scores, np.linspace(0, 100, 101)).tolist()
+
+
+def training_ranges(X):
+    """1st-99th percentile of the continuous inputs, for out-of-range warnings."""
+    return {
+        f: {"p1": float(np.nanpercentile(X[f], 1)), "p99": float(np.nanpercentile(X[f], 99))}
+        for f in CONTINUOUS_FEATURES
+    }
+
+
 # ---------------------------------------------------------------- reporting
 def print_hazard_ratios(cox_pipe):
     names = cox_pipe[:-1].get_feature_names_out()
     coef = cox_pipe[-1].coef_
     hr = pd.DataFrame({"Feature": names, "HR_per_SD": np.exp(coef).round(3)})
     hr = hr.sort_values("HR_per_SD", ascending=False)
-    print(
-        "  Cox hazard ratios per +1 SD (ridge-shrunk, alpha=0.1, no CIs;"
-        " HR>1 = earlier event):"
-    )
+    print("  Cox hazard ratios per +1 SD (ridge-shrunk, alpha=0.1, no CIs;"
+          " HR>1 = earlier event):")
     print(hr.to_string(index=False))
 
 
@@ -210,10 +232,8 @@ def print_permutation_importance(model, X_test, y_test):
             "Std": perm.importances_std.round(4),
         }
     ).sort_values("Importance", ascending=False)
-    print(
-        "  Permutation importance on hold-out (drop in Harrell C; correlated "
-        "features share credit, so small values do not mean irrelevant):"
-    )
+    print("  Permutation importance on hold-out (drop in Harrell C; correlated "
+          "features share credit, so small values do not mean irrelevant):")
     print(imp.to_string(index=False))
 
 
@@ -221,14 +241,11 @@ def print_permutation_importance(model, X_test, y_test):
 def train_and_evaluate(df, event_col, time_col, task_name, save_path):
     print(f"\n==================== {task_name} ====================")
     X = df[FEATURES]
-    y = Surv.from_arrays(
-        event=df[event_col].astype(bool).to_numpy(), time=df[time_col].to_numpy()
-    )  # fields: "event", "time"
-    print(
-        f"  n={len(df)}, events={int(y['event'].sum())} "
-        f"({y['event'].mean():.1%}), censored incl. competing events="
-        f"{int((~y['event']).sum())}"
-    )
+    y = Surv.from_arrays(event=df[event_col].astype(bool).to_numpy(),
+                         time=df[time_col].to_numpy())  # fields: "event", "time"
+    print(f"  n={len(df)}, events={int(y['event'].sum())} "
+          f"({y['event'].mean():.1%}), censored incl. competing events="
+          f"{int((~y['event']).sum())}")
 
     idx_train, idx_test = train_test_split(
         np.arange(len(df)),
@@ -249,10 +266,8 @@ def train_and_evaluate(df, event_col, time_col, task_name, save_path):
     c_uno = uno_c(y_train, y_test, risk, tau)
     ci = bootstrap_ci(y_train, y_test, risk, tau)
     ci_txt = f"[{ci[0]:.4f}, {ci[1]:.4f}]" if ci is not None else "n/a"
-    print(
-        f"  Hold-out Uno C ({chosen}, tau={tau:.1f} months): {c_uno:.4f}, "
-        f"95% bootstrap CI {ci_txt}"
-    )
+    print(f"  Hold-out Uno C ({chosen}, tau={tau:.1f} months): {c_uno:.4f}, "
+          f"95% bootstrap CI {ci_txt}")
     auc = time_dependent_auc(y_train, y_test, risk)
     for t, a in auc.items():
         print(f"  Hold-out time-dependent AUC at {t:g} months: {a:.4f}")
@@ -270,6 +285,12 @@ def train_and_evaluate(df, event_col, time_col, task_name, save_path):
         "event_col": event_col,
         "time_unit": "months",
         "output": "cause-specific relative-risk score (not a probability)",
+        "reference_score_quantiles": reference_score_quantiles(
+            chosen, X, y, df["event_type"]
+        ),
+        "training_ranges": training_ranges(X),
+        # Curves are only trusted up to where most patients were still followed.
+        "horizon_months": float(np.quantile(y["time"], TAU_QUANTILE)),
         "holdout_uno_c": float(c_uno),
         "holdout_uno_c_ci95": None if ci is None else [float(ci[0]), float(ci[1])],
         "versions": {
@@ -294,18 +315,21 @@ def main():
 
     results = [
         train_and_evaluate(
-            df,
-            "event_observed_N",
-            "event_time_months",
+            df, "event_observed_N", "event_time_months",
             "Model A - nutrition / gastrostomy (event N)",
             f"{MODEL_DIR}/nutrition_model.joblib",
         ),
         train_and_evaluate(
-            df,
-            "event_observed_R",
-            "event_time_months",
+            df, "event_observed_R", "event_time_months",
             "Model B - respiratory / NIV proxy (event R)",
             f"{MODEL_DIR}/respiratory_model.joblib",
+        ),
+        # Death as first event. Needed so the API can compute competing-risks
+        # cumulative incidence for N and R (see app/cif.py).
+        train_and_evaluate(
+            df, "event_observed_D", "event_time_months",
+            "Model C - death as first event (event D, competing event)",
+            f"{MODEL_DIR}/death_model.joblib",
         ),
     ]
     print("\nSummary (hold-out Uno C):")
