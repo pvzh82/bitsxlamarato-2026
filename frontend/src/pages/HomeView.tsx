@@ -35,7 +35,7 @@ const SAMPLE_ALERTS = [
 export default function HomeView() {
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">Hello, Bob</h1>
+      <h1 className="text-5xl font-semibold font-display">Hello, Bob</h1>
       <h2 className="text-sm font-medium text-neutral-500">
         Patients who need attention:
       </h2>

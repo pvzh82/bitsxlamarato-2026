@@ -8,9 +8,10 @@ import AppHeader from "./components/AppHeader";
 
 function App() {
   return (
-    <div className="min-h-screen bg-neutral-50 font-sans text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
+    <div className="min-h-screen font-sans text-neutral-100">
+      <div className="ambient-bg" />
       <div className="mx-auto max-w-[1680px] p-4">
-        <AppHeader/>
+        <AppHeader />
         <Routes>
           <Route path="/" element={<Navigate to="/home" replace />} />
           <Route path="/home" element={<HomeView />} />

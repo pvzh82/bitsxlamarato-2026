@@ -1,4 +1,5 @@
 import type { PatientInput } from '../types/patient';
+import InfoIcon from './icons/InfoIcon';
 
 interface PatientFormProps {
   value: PatientInput;
@@ -67,7 +68,13 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
       </label>
 
       <label className={rowClass}>
-        <span>Q3 Swallowing</span>
+        <span className="flex items-center gap-1.5">
+          Q3 Swallowing
+          <InfoIcon
+            size={14}
+            title="ALSFRS-R item: ability to swallow, 0 (tube feeding only) to 4 (normal eating habits)."
+          />
+        </span>
         <input
           className={`${controlClass} w-20 text-right`}
           type="number"
@@ -87,7 +94,13 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
       </label>
 
       <label className={rowClass}>
-        <span>Q10 Respiratory</span>
+        <span className="flex items-center gap-1.5">
+          Q10 Respiratory
+          <InfoIcon
+            size={14}
+            title="ALSFRS item: breathing difficulty, 0 (ventilator-dependent) to 4 (none)."
+          />
+        </span>
         <input
           className={`${controlClass} w-20 text-right`}
           type="number"

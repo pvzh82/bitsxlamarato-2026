@@ -10,7 +10,7 @@ export default function PatientRow({ patient }: PatientRowProps) {
   return (
     <Link
       to={`/patients/${patient.id}`}
-      className="flex items-center justify-between rounded-xl border border-neutral-200 bg-white px-4 py-3 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:bg-neutral-800"
+      className="glass-panel flex items-center justify-between rounded-xl px-4 py-3 transition hover:bg-white/10"
     >
       <span className="font-medium">{patient.name}</span>
       <span className="text-sm text-neutral-500">

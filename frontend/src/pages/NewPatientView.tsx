@@ -1,19 +1,34 @@
-import PatientDashboard from "../components/PatientDashboard";
-import type { Patient } from "../types/patient";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import PatientForm from "../components/PatientForm";
+import type { PatientInput } from "../types/patient";
 
-const SAMPLE_PATIENT: Patient = {
-  id: "sample-1",
-  createdAt: new Date().toISOString(),
-  name: "Jane Doe",
-  age: 55,
+const BLANK_INPUT: PatientInput = {
+  name: "",
+  age: 0,
   siteOfOnset: "bulbar",
-  monthsSinceOnset: 10,
-  alsfrs: { q3Swallowing: 2, q10Respiratory: 3 },
-  fvcPercent: 65,
-  svcPercent: 70,
-  riluzoleUse: true,
+  monthsSinceOnset: 0,
+  alsfrs: { q3Swallowing: 0, q10Respiratory: 0 },
+  fvcPercent: 0,
+  svcPercent: 0,
+  riluzoleUse: false,
 };
 
 export default function NewPatientView() {
-  return <PatientDashboard patient={SAMPLE_PATIENT} onSaved={() => {}} />;
+  const [input, setInput] = useState<PatientInput>(BLANK_INPUT);
+  const navigate = useNavigate();
+
+  return (
+    <div className="mx-auto flex max-w-md flex-col gap-4">
+      <h1 className="text-xl font-semibold">New patient</h1>
+      <PatientForm value={input} onChange={setInput} />
+      <button
+        type="button"
+        onClick={() => navigate("/patients")}
+        className="rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white"
+      >
+        Save
+      </button>
+    </div>
+  );
 }

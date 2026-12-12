@@ -52,7 +52,7 @@ export default function PatientDashboard({
 
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-[320px_minmax(0,1fr)_320px]">
-      <aside className="rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-700 dark:bg-neutral-900">
+      <aside className="glass-panel rounded-xl p-5">
         <h2 className="mb-4 font-display text-lg font-semibold">
           Patient details
         </h2>
@@ -68,7 +68,7 @@ export default function PatientDashboard({
       </aside>
 
       <main className="flex min-w-0 flex-col gap-4">
-        <section className="rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-700 dark:bg-neutral-900">
+        <section className="glass-panel rounded-xl p-5">
           <h2 className="mb-3 font-display text-lg font-semibold">
             Risk estimate
           </h2>
@@ -78,12 +78,12 @@ export default function PatientDashboard({
           <RiskCurveChart data={prediction} />
         </section>
 
-        <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-950 dark:bg-emerald-950 dark:text-emerald-100">
+        <p className="glass-panel rounded-lg p-3 text-sm text-emerald-100">
           Prediction is simulated and based on a model in development.
         </p>
       </main>
 
-      <aside className="rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-700 dark:bg-neutral-900">
+      <aside className="glass-panel rounded-xl p-5">
         <h2 className="mb-4 font-display text-lg font-semibold">Factors</h2>
         <DriverList drivers={prediction.drivers} />
       </aside>
