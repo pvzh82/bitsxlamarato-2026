@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
+from .auth import router as auth_router
 from .db import init_db
 from .models import Patient, PatientInput
 from .patients_repo import create_patient, get_patient, list_patients, update_patient
@@ -25,11 +26,13 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
     allow_methods=["GET", "POST", "PUT"],
     allow_headers=["Content-Type"],
 )
 
 app.include_router(predict_router)
+app.include_router(auth_router)
 
 
 @app.get("/health")

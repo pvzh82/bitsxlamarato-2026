@@ -9,6 +9,15 @@ def get_connection():
 def init_db() -> None:
     with get_connection() as conn:
         conn.execute("""
+            CREATE TABLE IF NOT EXISTS doctors (
+                id UUID PRIMARY KEY,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE,
+                password_hash TEXT NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+        conn.execute("""
             CREATE TABLE IF NOT EXISTS patients (
                 id UUID PRIMARY KEY,
                 name TEXT NOT NULL,

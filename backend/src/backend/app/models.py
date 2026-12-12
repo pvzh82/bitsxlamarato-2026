@@ -27,3 +27,19 @@ class PatientInput(BaseModel):
 class Patient(PatientInput):
     id: str
     createdAt: str
+
+
+class DoctorSignup(BaseModel):
+    name: str
+    email: str
+    password: str
+
+
+class DoctorLogin(BaseModel):
+    email: str
+    password: str
+
+
+class Doctor(BaseModel):
+    id: str
+    name: str
