@@ -22,6 +22,7 @@ export async function getPrediction(
   const res = await fetch(`${API_URL}/predict`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    credentials: "include",
     body: JSON.stringify(modelInput),
     signal,
   });
