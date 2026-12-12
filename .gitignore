@@ -6,6 +6,7 @@ learning/
 
 # PRO-ACT / patient data
 backend/src/backend/ml/data/pro_act
+backend/src/backend/ml/data/clean_als_cohort.csv
 
 # Python
 backend/.venv
