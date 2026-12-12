@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import PatientForm from "./PatientForm";
 import RiskCurveChart from "./RiskCurveChart";
 import DriverList from "./DriverList";
+import { updatePatient } from "../api/patients";
+import { getPrediction } from "../api/prediction";
 import type {
   Patient,
   PatientInput,
@@ -28,27 +30,18 @@ function summarize(prediction: PredictionResponse): string {
   return "Similar risk between gastrostomy and NIV";
 }
 
-const SAMPLE_PREDICTION: PredictionResponse = {
-  timesMonths: [0, 6, 12, 18, 24],
-  cifGastrostomy: [0, 0.259, 0.451, 0.593, 0.699],
-  cifNiv: [0, 0.199, 0.359, 0.486, 0.589],
-  drivers: [
-    { feature: "Q3 Swallowing", contribution: 0.2 },
-    { feature: "Q10 Respiratory", contribution: -0.1 },
-    { feature: "FVC %", contribution: -0.05 },
-  ],
-};
-
-function fakePredict(_input: PatientInput): PredictionResponse {
-  return SAMPLE_PREDICTION;
-}
-
 export default function PatientDashboard({
   patient,
   onSaved,
 }: PatientDashboardProps) {
   const [input, setInput] = useState<PatientInput>(patient);
-  const prediction = fakePredict(input);
+  const [prediction, setPrediction] = useState<PredictionResponse | null>(null);
+
+  useEffect(() => {
+    getPrediction(input).then(setPrediction);
+  }, [input]);
+
+  if (!prediction) return null;
 
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-[320px_minmax(0,1fr)_320px]">
@@ -60,7 +53,7 @@ export default function PatientDashboard({
 
         <button
           type="button"
-          onClick={() => onSaved(patient)}
+          onClick={() => updatePatient(patient.id, input).then(onSaved)}
           className="mt-5 w-full rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-800"
         >
           Save

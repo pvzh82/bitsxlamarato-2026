@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import PatientForm from "../components/PatientForm";
 import type { PatientInput } from "../types/patient";
+import { createPatient } from "../api/patients";
 
 const BLANK_INPUT: PatientInput = {
   name: "",
@@ -24,7 +25,7 @@ export default function NewPatientView() {
       <PatientForm value={input} onChange={setInput} />
       <button
         type="button"
-        onClick={() => navigate("/patients")}
+        onClick={() => createPatient(input).then(() => navigate("/patients"))}
         className="rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white"
       >
         Save

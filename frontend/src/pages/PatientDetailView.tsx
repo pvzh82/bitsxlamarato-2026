@@ -1,19 +1,20 @@
-import PatientDashboard from '../components/PatientDashboard';
-import type { Patient } from '../types/patient';
-
-const SAMPLE_PATIENT: Patient = {
-  id: '0',
-  createdAt: new Date().toISOString(),
-  name: 'Bob',
-  age: 55,
-  siteOfOnset: 'bulbar',
-  monthsSinceOnset: 10,
-  alsfrs: { q3Swallowing: 2, q10Respiratory: 3 },
-  fvcPercent: 65,
-  svcPercent: 70,
-  riluzoleUse: true,
-};
+import { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
+import PatientDashboard from "../components/PatientDashboard";
+import { getPatient } from "../api/patients";
+import type { Patient } from "../types/patient";
 
 export default function PatientDetailView() {
-  return <PatientDashboard patient={SAMPLE_PATIENT} onSaved={() => {}} />;
+  const { id } = useParams<{ id: string }>();
+  const [patient, setPatient] = useState<Patient | null | undefined>(null);
+
+  useEffect(() => {
+    if (!id) return;
+    getPatient(id).then((p) => setPatient(p ?? undefined));
+  }, [id]);
+
+  if (patient === null) return <p>Loading...</p>;
+  if (patient === undefined) return <p>Patient not found</p>;
+
+  return <PatientDashboard patient={patient} onSaved={setPatient} />;
 }
