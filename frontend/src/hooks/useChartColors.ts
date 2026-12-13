@@ -1,3 +1,3 @@
 export function useChartColors() {
-  return { gastrostomy: "#3987e5", niv: "#d95926", death: "#9a9a94" };
+  return { gastrostomy: "#34d399", niv: "#f59e0b", death: "#94a3b8" };
 }

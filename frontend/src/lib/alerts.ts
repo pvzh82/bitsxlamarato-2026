@@ -1,6 +1,6 @@
 import type { PredictionResponse } from "../types/patient";
 
-const EVENT_THRESHOLD = 0.5;
+export const EVENT_THRESHOLD = 0.5;
 
 export function monthsToNearestEvent(
   prediction: PredictionResponse & { eligible: true },

@@ -23,7 +23,7 @@ are slightly too high (death is a competing event that is then ignored).
 import numpy as np
 import pandas as pd
 
-TIMES_MONTHS = [0, 6, 12, 18, 24]
+TIMES_MONTHS = [0, 3, 6, 9, 12, 15, 18, 21, 24]
 GRID_STEP = 0.1  # months; fine enough that the left-endpoint sum is accurate
 
 
