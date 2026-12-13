@@ -1,12 +1,15 @@
 import { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import PatientForm from "./PatientForm";
 import RiskCurveChart from "./RiskCurveChart";
 import DriverList from "./DriverList";
 import NotApplicableNotice from "./NotApplicableNotice";
-import { updatePatient } from "../api/patients";
+import { updatePatient, deletePatient } from "../api/patients";
 import { getPrediction, PredictionInputError } from "../api/prediction";
+import { getValidationErrors } from "../lib/validatePatient";
 import type {
   Patient,
+  PatientDraft,
   PatientInput,
   PredictionResponse,
 } from "../types/patient";
@@ -33,24 +36,54 @@ function summarize(
 
 type Status =
   | { kind: "loading" }
+  | { kind: "incomplete" }
   | { kind: "error"; message: string }
   | { kind: "ready"; prediction: PredictionResponse };
+
+function partialAlsfrsScore(alsfrs: PatientDraft["alsfrs"]): { score: number; max: number } {
+  const items = [
+    alsfrs.q1Speech,
+    alsfrs.q2Salivation,
+    alsfrs.q3Swallowing,
+    alsfrs.r1Dyspnea,
+    alsfrs.r2Orthopnea,
+  ].filter((v): v is number => v !== null);
+  return { score: items.reduce((a, b) => a + b, 0), max: items.length * 4 };
+}
 
 export default function PatientDashboard({
   patient,
   onSaved,
 }: PatientDashboardProps) {
-  const [input, setInput] = useState<PatientInput>(patient);
+  const [input, setInput] = useState<PatientDraft>(patient);
   const [status, setStatus] = useState<Status>({ kind: "loading" });
   const abortRef = useRef<AbortController | null>(null);
+  const navigate = useNavigate();
+  const errors = getValidationErrors(input);
+
+  const handleDelete = () => {
+    if (!window.confirm(`Delete ${patient.name}? This cannot be undone.`)) return;
+    deletePatient(patient.id).then(() => navigate("/patients"));
+  };
+
+  const handleSave = () => {
+    if (errors.length > 0) return;
+    // safe: errors.length === 0 guarantees every field below is non-null
+    updatePatient(patient.id, input as PatientInput).then(onSaved);
+  };
 
   useEffect(() => {
+    if (errors.length > 0) {
+      setStatus({ kind: "incomplete" });
+      return;
+    }
+    const validInput = input as PatientInput;
     const timeout = setTimeout(() => {
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
       setStatus({ kind: "loading" });
-      getPrediction(input, controller.signal)
+      getPrediction(validInput, controller.signal)
         .then((prediction) => {
           if (!controller.signal.aborted)
             setStatus({ kind: "ready", prediction });
@@ -67,8 +100,28 @@ export default function PatientDashboard({
     return () => clearTimeout(timeout);
   }, [input]);
 
+  const { score, max } = partialAlsfrsScore(input.alsfrs);
+
   return (
-    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
+    <div className="flex flex-col gap-5">
+      <section className="grid grid-cols-2 gap-4">
+        <div className="rounded-2xl border border-white/10 bg-[#121c29] p-5 shadow-xl shadow-black/10">
+          <p className="text-xs font-medium text-slate-400">
+            Current score (bulbar + respiratory subset)
+          </p>
+          <p className="mt-2 font-display text-3xl font-semibold text-white">
+            {score} / {max}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-white/10 bg-[#121c29] p-5 shadow-xl shadow-black/10">
+          <p className="text-xs font-medium text-slate-400">Symptom duration</p>
+          <p className="mt-2 font-display text-3xl font-semibold text-white">
+            {input.monthsSinceOnset ?? "—"} months
+          </p>
+        </div>
+      </section>
+
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
       <aside className="rounded-2xl border border-white/10 bg-[#121c29] p-5 shadow-xl shadow-black/10">
         <div className="mb-5 border-b border-white/10 pb-4">
           <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-300">
@@ -82,14 +135,30 @@ export default function PatientDashboard({
 
         <button
           type="button"
-          onClick={() => updatePatient(patient.id, input).then(onSaved)}
-          className="mt-5 w-full rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
+          disabled={errors.length > 0}
+          onClick={handleSave}
+          className="mt-5 w-full rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-emerald-700"
         >
           Save changes
+        </button>
+        <button
+          type="button"
+          onClick={handleDelete}
+          className="mt-2 w-full rounded-xl border border-red-400/20 bg-red-400/10 px-4 py-2.5 text-sm font-semibold text-red-300 transition hover:bg-red-400/20"
+        >
+          Delete patient
         </button>
       </aside>
 
       <main className="flex min-w-0 flex-col gap-4">
+        {status.kind === "incomplete" && (
+          <ul className="list-disc rounded-xl border border-amber-400/20 bg-amber-400/10 p-4 pl-8 text-sm leading-6 text-amber-200">
+            {errors.map((e) => (
+              <li key={e}>{e}</li>
+            ))}
+          </ul>
+        )}
+
         {status.kind === "loading" && (
           <p className="rounded-xl border border-white/10 bg-[#121c29] p-5 text-sm text-slate-300">
             Loading prediction...
@@ -157,6 +226,7 @@ export default function PatientDashboard({
           </p>
         )}
       </main>
+      </div>
     </div>
   );
 }

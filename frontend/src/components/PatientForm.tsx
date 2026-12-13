@@ -1,9 +1,10 @@
-import type { PatientInput } from '../types/patient';
+import type { FocusEvent } from 'react';
+import type { PatientDraft } from '../types/patient';
 import InfoIcon from './icons/InfoIcon';
 
 interface PatientFormProps {
-  value: PatientInput;
-  onChange: (next: PatientInput) => void;
+  value: PatientDraft;
+  onChange: (next: PatientDraft) => void;
 }
 
 const rowClass =
@@ -11,6 +12,64 @@ const rowClass =
 
 const controlClass =
   'min-w-0 rounded-lg border border-white/10 bg-[#0f1925] px-2.5 py-1.5 text-sm text-slate-100 outline-none focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/20';
+
+const selectOnFocus = (e: FocusEvent<HTMLInputElement>) => e.target.select();
+
+interface NumberFieldProps {
+  className?: string;
+  value: number | null;
+  min: number;
+  max: number;
+  integer?: boolean;
+  disabled?: boolean;
+  placeholder?: string;
+  onChangeValue: (next: number | null) => void;
+}
+
+// Two-phase clamp: on every keystroke we only cap the ceiling (blocks 9999
+// outright while typing). The floor and rounding are only applied on blur,
+// otherwise a min like 20 would snap "2" to "20" before you can type the "5"
+// in "25".
+function NumberField({
+  className,
+  value,
+  min,
+  max,
+  integer,
+  disabled,
+  placeholder,
+  onChangeValue,
+}: NumberFieldProps) {
+  return (
+    <input
+      className={className}
+      type="number"
+      min={min}
+      max={max}
+      disabled={disabled}
+      placeholder={placeholder}
+      value={value ?? ''}
+      onFocus={selectOnFocus}
+      onChange={(e) => {
+        const raw = e.target.value;
+        if (raw === '') {
+          onChangeValue(null);
+          return;
+        }
+        const n = Number(raw);
+        if (Number.isNaN(n)) return;
+        onChangeValue(Math.min(n, max));
+      }}
+      onBlur={(e) => {
+        if (e.target.value === '') return;
+        const n = Number(e.target.value);
+        if (Number.isNaN(n)) return;
+        const rounded = integer ? Math.round(n) : n;
+        onChangeValue(Math.min(max, Math.max(min, rounded)));
+      }}
+    />
+  );
+}
 
 export default function PatientForm({ value, onChange }: PatientFormProps) {
   const pulmonaryMissing = value.fvcPercent === null && value.svcPercent === null;
@@ -29,13 +88,13 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
 
       <label className={rowClass}>
         <span>Age</span>
-        <input
+        <NumberField
           className={`${controlClass} w-20 text-right`}
-          type="number"
           min={1}
           max={120}
+          integer
           value={value.age}
-          onChange={(e) => onChange({ ...value, age: Number(e.target.value) })}
+          onChangeValue={(age) => onChange({ ...value, age })}
         />
       </label>
 
@@ -59,7 +118,7 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
           onChange={(e) =>
             onChange({
               ...value,
-              siteOfOnset: e.target.value as PatientInput['siteOfOnset'],
+              siteOfOnset: e.target.value as PatientDraft['siteOfOnset'],
             })
           }
         >
@@ -71,15 +130,12 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
 
       <label className={rowClass}>
         <span>Months since onset</span>
-        <input
+        <NumberField
           className={`${controlClass} w-20 text-right`}
-          type="number"
           min={0.1}
-          step={0.1}
+          max={600}
           value={value.monthsSinceOnset}
-          onChange={(e) =>
-            onChange({ ...value, monthsSinceOnset: Number(e.target.value) })
-          }
+          onChangeValue={(monthsSinceOnset) => onChange({ ...value, monthsSinceOnset })}
         />
       </label>
 
@@ -91,17 +147,14 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
             title="ALSFRS item: speech clarity, 0 (unintelligible) to 4 (normal)."
           />
         </span>
-        <input
+        <NumberField
           className={`${controlClass} w-20 text-right`}
-          type="number"
           min={0}
           max={4}
+          integer
           value={value.alsfrs.q1Speech}
-          onChange={(e) =>
-            onChange({
-              ...value,
-              alsfrs: { ...value.alsfrs, q1Speech: Number(e.target.value) },
-            })
+          onChangeValue={(q1Speech) =>
+            onChange({ ...value, alsfrs: { ...value.alsfrs, q1Speech } })
           }
         />
       </label>
@@ -114,17 +167,14 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
             title="ALSFRS item: excess saliva, 0 (severe drooling) to 4 (normal)."
           />
         </span>
-        <input
+        <NumberField
           className={`${controlClass} w-20 text-right`}
-          type="number"
           min={0}
           max={4}
+          integer
           value={value.alsfrs.q2Salivation}
-          onChange={(e) =>
-            onChange({
-              ...value,
-              alsfrs: { ...value.alsfrs, q2Salivation: Number(e.target.value) },
-            })
+          onChangeValue={(q2Salivation) =>
+            onChange({ ...value, alsfrs: { ...value.alsfrs, q2Salivation } })
           }
         />
       </label>
@@ -137,20 +187,14 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
             title="ALSFRS-R item: ability to swallow, 0 (tube feeding only) to 4 (normal eating habits)."
           />
         </span>
-        <input
+        <NumberField
           className={`${controlClass} w-20 text-right`}
-          type="number"
           min={0}
           max={4}
+          integer
           value={value.alsfrs.q3Swallowing}
-          onChange={(e) =>
-            onChange({
-              ...value,
-              alsfrs: {
-                ...value.alsfrs,
-                q3Swallowing: Number(e.target.value),
-              },
-            })
+          onChangeValue={(q3Swallowing) =>
+            onChange({ ...value, alsfrs: { ...value.alsfrs, q3Swallowing } })
           }
         />
       </label>
@@ -164,18 +208,15 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
           />
         </span>
         <span className="flex items-center gap-2">
-          <input
+          <NumberField
             className={`${controlClass} w-16 text-right`}
-            type="number"
             min={0}
             max={4}
+            integer
             disabled={value.alsfrs.r1Dyspnea === null}
-            value={value.alsfrs.r1Dyspnea ?? ''}
-            onChange={(e) =>
-              onChange({
-                ...value,
-                alsfrs: { ...value.alsfrs, r1Dyspnea: Number(e.target.value) },
-              })
+            value={value.alsfrs.r1Dyspnea}
+            onChangeValue={(r1Dyspnea) =>
+              onChange({ ...value, alsfrs: { ...value.alsfrs, r1Dyspnea } })
             }
           />
           <label className="flex items-center gap-1 text-xs">
@@ -203,18 +244,15 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
           />
         </span>
         <span className="flex items-center gap-2">
-          <input
+          <NumberField
             className={`${controlClass} w-16 text-right`}
-            type="number"
             min={0}
             max={4}
+            integer
             disabled={value.alsfrs.r2Orthopnea === null}
-            value={value.alsfrs.r2Orthopnea ?? ''}
-            onChange={(e) =>
-              onChange({
-                ...value,
-                alsfrs: { ...value.alsfrs, r2Orthopnea: Number(e.target.value) },
-              })
+            value={value.alsfrs.r2Orthopnea}
+            onChangeValue={(r2Orthopnea) =>
+              onChange({ ...value, alsfrs: { ...value.alsfrs, r2Orthopnea } })
             }
           />
           <label className="flex items-center gap-1 text-xs">
@@ -236,15 +274,13 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
       <label className={rowClass}>
         <span>Weight (kg)</span>
         <span className="flex items-center gap-2">
-          <input
+          <NumberField
             className={`${controlClass} w-16 text-right`}
-            type="number"
             min={20}
+            max={300}
             disabled={value.baseWeightKg === null}
-            value={value.baseWeightKg ?? ''}
-            onChange={(e) =>
-              onChange({ ...value, baseWeightKg: Number(e.target.value) })
-            }
+            value={value.baseWeightKg}
+            onChangeValue={(baseWeightKg) => onChange({ ...value, baseWeightKg })}
           />
           <label className="flex items-center gap-1 text-xs">
             <input
@@ -261,37 +297,25 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
 
       <label className={rowClass}>
         <span>FVC %</span>
-        <input
+        <NumberField
           className={`${controlClass} w-20 text-right`}
-          type="number"
           min={0}
           max={160}
-          value={value.fvcPercent ?? ''}
           placeholder="—"
-          onChange={(e) =>
-            onChange({
-              ...value,
-              fvcPercent: e.target.value === '' ? null : Number(e.target.value),
-            })
-          }
+          value={value.fvcPercent}
+          onChangeValue={(fvcPercent) => onChange({ ...value, fvcPercent })}
         />
       </label>
 
       <label className={rowClass}>
         <span>SVC %</span>
-        <input
+        <NumberField
           className={`${controlClass} w-20 text-right`}
-          type="number"
           min={0}
           max={160}
-          value={value.svcPercent ?? ''}
           placeholder="—"
-          onChange={(e) =>
-            onChange({
-              ...value,
-              svcPercent: e.target.value === '' ? null : Number(e.target.value),
-            })
-          }
+          value={value.svcPercent}
+          onChangeValue={(svcPercent) => onChange({ ...value, svcPercent })}
         />
       </label>
       <p className="text-xs text-neutral-400">

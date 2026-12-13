@@ -35,3 +35,11 @@ export async function updatePatient(
   });
   return res.json();
 }
+
+export async function deletePatient(id: string): Promise<void> {
+  const res = await fetch(`${BASE_URL}/patients/${id}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+  if (!res.ok) throw new Error(`Failed to delete patient (${res.status})`);
+}
