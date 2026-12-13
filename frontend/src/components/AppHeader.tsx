@@ -1,9 +1,15 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import InfoIcon from "./icons/InfoIcon";
+import ActivityIcon from "./icons/ActivityIcon";
+import HomeIcon from "./icons/HomeIcon";
+import ListIcon from "./icons/ListIcon";
+import PlusIcon from "./icons/PlusIcon";
+import FamilyIcon from "./icons/FamilyIcon";
+import SunIcon from "./icons/SunIcon";
+import ChevronRightIcon from "./icons/ChevronRightIcon";
 import { useAuth } from "../context/AuthContext";
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `flex w-full items-center rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+  `flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
     isActive
       ? "bg-emerald-400/10 text-emerald-300"
       : "text-slate-400 hover:bg-white/5 hover:text-white"
@@ -24,8 +30,8 @@ export default function AppHeader() {
           to="/home"
           className="mb-10 flex items-center gap-3 rounded-xl px-2 py-1 text-white"
         >
-          <span className="grid size-10 place-items-center rounded-xl bg-emerald-700 text-white shadow-lg shadow-emerald-950/30">
-            <span className="font-display text-lg font-bold">B</span>
+          <span className="grid size-10 place-items-center rounded-xl bg-emerald-500 text-white shadow-lg shadow-emerald-950/30">
+            <ActivityIcon size={20} />
           </span>
           <span>
             <span className="block font-display text-sm font-bold">
@@ -43,19 +49,20 @@ export default function AppHeader() {
               Workspace
             </span>
             <NavLink to="/home" className={linkClass}>
-              Overview
+              <HomeIcon size={18} />
+              Dashboard
             </NavLink>
             <NavLink to="/patients" className={linkClass}>
+              <ListIcon size={18} />
               Patients
             </NavLink>
-            <NavLink to="/family-view" className={linkClass}>
-              Family Support
+            <NavLink to="/patients/new" className={linkClass}>
+              <PlusIcon size={18} />
+              New Assessment
             </NavLink>
-            <NavLink
-              to="/patients/new"
-              className="mt-3 flex items-center justify-center rounded-xl bg-emerald-700 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
-            >
-              + New patient
+            <NavLink to="/family-view" className={linkClass}>
+              <FamilyIcon size={18} />
+              Family Support
             </NavLink>
           </nav>
         ) : (
@@ -74,27 +81,32 @@ export default function AppHeader() {
 
         <div className="mt-auto flex flex-col gap-3">
           {doctor && (
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-3">
-              <span className="min-w-0 truncate text-sm font-medium text-slate-200">
-                {doctor.name}
-              </span>
+            <>
+              <button
+                type="button"
+                className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2.5 text-sm text-slate-300 transition hover:bg-white/5"
+              >
+                <SunIcon size={16} />
+                Switch to Light Mode
+              </button>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-slate-400 transition hover:bg-white/5 hover:text-white"
+                className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-left transition hover:bg-white/5"
               >
-                Log out
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-emerald-400/10 text-xs font-semibold text-emerald-300">
+                    {doctor.name.slice(0, 2).toUpperCase()}
+                  </span>
+                  <span className="min-w-0 truncate text-sm font-medium text-slate-100">
+                    {doctor.name}
+                  </span>
+                </span>
+                <ChevronRightIcon size={16} />
+                <span className="sr-only">Log out</span>
               </button>
-            </div>
+            </>
           )}
-          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs leading-5 text-slate-400">
-            <span className="mb-2 flex items-center gap-2 font-semibold text-emerald-300">
-              <InfoIcon size={15} title="Research prototype information" />
-              Research prototype
-            </span>
-            Not validated for clinical use. Estimates support, not replace,
-            clinical judgment.
-          </div>
         </div>
       </aside>
 
@@ -124,7 +136,7 @@ export default function AppHeader() {
           className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-white/10 bg-[#0f1925] px-2 py-2 md:hidden"
         >
           <NavLink to="/home" className={linkClass}>
-            Overview
+            Dashboard
           </NavLink>
           <NavLink to="/patients" className={linkClass}>
             Patients

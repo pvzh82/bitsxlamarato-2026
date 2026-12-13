@@ -56,6 +56,10 @@ function App() {
               <Route path="/family-view" element={<FamilyViewStub />} />
             </Routes>
           </div>
+          <p className="mx-auto mt-10 max-w-[1440px] text-center text-xs text-slate-500">
+            This tool supports documentation and communication only. It does
+            not replace professional medical judgment.
+          </p>
         </main>
       </div>
     </AuthProvider>

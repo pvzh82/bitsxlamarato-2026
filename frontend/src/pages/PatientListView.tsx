@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
-import PatientRow, { type PatientStatus } from "../components/PatientRow";
+import PatientRow, { LIST_GRID_COLS, type PatientStatus } from "../components/PatientRow";
+import SearchIcon from "../components/icons/SearchIcon";
 import { listPatients } from "../api/patients";
 import { getPrediction } from "../api/prediction";
 import { monthsToNearestEvent } from "../lib/alerts";
@@ -85,23 +86,37 @@ export default function PatientListView() {
       ) : (
         <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#121c29] shadow-xl shadow-black/10">
           <div className="flex flex-col gap-3 border-b border-white/10 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by name"
-              className="w-full rounded-lg border border-white/10 bg-[#0f1925] px-3 py-2 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/20 sm:w-64"
-            />
+            <div className="relative w-full sm:w-64">
+              <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-500">
+                <SearchIcon size={15} />
+              </span>
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search by name"
+                className="w-full rounded-lg border border-white/10 bg-[#0f1925] py-2 pl-9 pr-3 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/20"
+              />
+            </div>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-              className="rounded-lg border border-white/10 bg-[#0f1925] px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/20"
+              className="rounded-full border border-white/10 bg-[#0f1925] px-4 py-2 text-sm text-slate-100 outline-none focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/20"
             >
               <option value="all">All statuses</option>
               <option value="attention">Needs attention</option>
               <option value="monitoring">Monitoring</option>
               <option value="unavailable">Prediction unavailable</option>
             </select>
+          </div>
+          <div
+            className={`hidden ${LIST_GRID_COLS} gap-4 px-7 pt-4 text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-500 sm:grid`}
+          >
+            <span>Patient</span>
+            <span>Age</span>
+            <span>Status</span>
+            <span>Added</span>
+            <span />
           </div>
           <div className="flex flex-col gap-2 p-3 sm:p-4">
             {visiblePatients.length === 0 ? (
