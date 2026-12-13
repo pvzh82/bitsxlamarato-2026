@@ -1,13 +1,20 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
-import PatientRow from "../components/PatientRow";
+import PatientRow, { type PatientStatus } from "../components/PatientRow";
 import { listPatients } from "../api/patients";
 import { getPrediction } from "../api/prediction";
+import { monthsToNearestEvent } from "../lib/alerts";
 import type { Patient } from "../types/patient";
+
+const ATTENTION_HORIZON_MONTHS = 12;
+
+type StatusFilter = "all" | PatientStatus;
 
 export default function PatientListView() {
   const [patients, setPatients] = useState<Patient[]>([]);
-  const [eligibility, setEligibility] = useState<Record<string, boolean>>({});
+  const [status, setStatus] = useState<Record<string, PatientStatus>>({});
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
   useEffect(() => {
     listPatients().then((list) => {
@@ -15,14 +22,34 @@ export default function PatientListView() {
       Promise.allSettled(
         list.map(async (p) => ({ id: p.id, prediction: await getPrediction(p) })),
       ).then((results) => {
-        const map: Record<string, boolean> = {};
+        const map: Record<string, PatientStatus> = {};
         for (const r of results) {
-          if (r.status === "fulfilled") map[r.value.id] = r.value.prediction.eligible;
+          if (r.status !== "fulfilled") continue;
+          const { id, prediction } = r.value;
+          if (!prediction.eligible) {
+            map[id] = "unavailable";
+            continue;
+          }
+          const monthsToEvent = monthsToNearestEvent(prediction);
+          map[id] =
+            monthsToEvent !== null && monthsToEvent <= ATTENTION_HORIZON_MONTHS
+              ? "attention"
+              : "monitoring";
         }
-        setEligibility(map);
+        setStatus(map);
       });
     });
   }, []);
+
+  const visiblePatients = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return patients.filter((p) => {
+      if (query && !p.name.toLowerCase().includes(query)) return false;
+      const patientStatus = status[p.id] ?? "pending";
+      if (statusFilter !== "all" && patientStatus !== statusFilter) return false;
+      return true;
+    });
+  }, [patients, status, search, statusFilter]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -57,22 +84,39 @@ export default function PatientListView() {
         </section>
       ) : (
         <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#121c29] shadow-xl shadow-black/10">
-          <div className="border-b border-white/10 px-5 py-4">
-            <h2 className="font-display text-sm font-semibold text-slate-200">
-              Patient records
-            </h2>
-            <p className="mt-1 text-xs text-slate-500">
-              {patients.length} {patients.length === 1 ? "record" : "records"}
-            </p>
+          <div className="flex flex-col gap-3 border-b border-white/10 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by name"
+              className="w-full rounded-lg border border-white/10 bg-[#0f1925] px-3 py-2 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/20 sm:w-64"
+            />
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+              className="rounded-lg border border-white/10 bg-[#0f1925] px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/20"
+            >
+              <option value="all">All statuses</option>
+              <option value="attention">Needs attention</option>
+              <option value="monitoring">Monitoring</option>
+              <option value="unavailable">Prediction unavailable</option>
+            </select>
           </div>
           <div className="flex flex-col gap-2 p-3 sm:p-4">
-            {patients.map((p) => (
-              <PatientRow
-                key={p.id}
-                patient={p}
-                eligible={eligibility[p.id]}
-              />
-            ))}
+            {visiblePatients.length === 0 ? (
+              <p className="px-2 py-6 text-center text-sm text-slate-400">
+                No patients match this search or filter.
+              </p>
+            ) : (
+              visiblePatients.map((p) => (
+                <PatientRow
+                  key={p.id}
+                  patient={p}
+                  status={status[p.id] ?? "pending"}
+                />
+              ))
+            )}
           </div>
         </section>
       )}
