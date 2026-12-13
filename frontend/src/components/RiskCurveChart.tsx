@@ -12,6 +12,7 @@ import {
 import type { PredictionResponse } from '../types/patient';
 import { useChartColors } from '../hooks/useChartColors';
 import { EVENT_THRESHOLD } from '../lib/alerts';
+import { useLanguage } from '../context/LanguageContext';
 import StomachIcon from './icons/StomachIcon';
 import LungIcon from './icons/LungIcon';
 
@@ -23,6 +24,7 @@ type Series = 'gastrostomy' | 'niv' | 'death';
 
 export default function RiskCurveChart({ data }: RiskCurveChartProps) {
   const colors = useChartColors();
+  const { t } = useLanguage();
   const [hidden, setHidden] = useState<Record<Series, boolean>>({
     gastrostomy: false,
     niv: false,
@@ -33,7 +35,7 @@ export default function RiskCurveChart({ data }: RiskCurveChartProps) {
     setHidden((prev) => ({ ...prev, [series]: !prev[series] }));
 
   if (data.timesMonths.length < 2) {
-    return <p className="text-sm text-neutral-400">Not enough follow-up data to draw curves.</p>;
+    return <p className="text-sm text-[var(--color-text-muted)]">{t('notEnoughFollowUp')}</p>;
   }
 
   const chartData = data.timesMonths.map((month, i) => ({
@@ -45,12 +47,12 @@ export default function RiskCurveChart({ data }: RiskCurveChartProps) {
 
   return (
     <div className="min-w-0">
-      <h3 className="mb-2 text-sm font-medium text-slate-300">
-        Probability that each event is the first to occur
+      <h3 className="mb-2 text-sm font-medium text-[var(--color-text-dim)]">
+        {t('chartTitle')}
       </h3>
       {data.horizonMonths !== null && data.horizonMonths < 24 && (
-        <p className="mb-3 text-xs leading-5 text-slate-400">
-          Curves shown up to {data.horizonMonths} months (limit of the training follow-up).
+        <p className="mb-3 text-xs leading-5 text-[var(--color-text-muted)]">
+          {t('curvesLimited', { h: data.horizonMonths })}
         </p>
       )}
       <ResponsiveContainer width="100%" height={340}>
@@ -69,19 +71,19 @@ export default function RiskCurveChart({ data }: RiskCurveChartProps) {
               <stop offset="95%" stopColor={colors.death} stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-subtle)" vertical={false} />
           <XAxis
             dataKey="month"
-            label={{ value: 'Months', position: 'insideBottom', offset: -6, fill: '#94a3b8' }}
-            tick={{ fill: '#94a3b8', fontSize: 12 }}
-            axisLine={{ stroke: 'rgba(255,255,255,0.1)' }}
+            label={{ value: t('chartMonthsAxis'), position: 'insideBottom', offset: -6, fill: 'var(--color-text-muted)' }}
+            tick={{ fill: 'var(--color-text-muted)', fontSize: 12 }}
+            axisLine={{ stroke: 'var(--color-border)' }}
             tickLine={false}
           />
           <YAxis
             domain={[0, 1]}
             tickFormatter={(v: number) => `${Math.round(v * 100)}%`}
-            tick={{ fill: '#94a3b8', fontSize: 12 }}
-            axisLine={{ stroke: 'rgba(255,255,255,0.1)' }}
+            tick={{ fill: 'var(--color-text-muted)', fontSize: 12 }}
+            axisLine={{ stroke: 'var(--color-border)' }}
             tickLine={false}
           />
           <ReferenceLine
@@ -89,7 +91,7 @@ export default function RiskCurveChart({ data }: RiskCurveChartProps) {
             stroke="#fbbf24"
             strokeDasharray="4 4"
             label={{
-              value: 'Attention-alert threshold',
+              value: t('alertThresholdLabel'),
               position: 'insideTopRight',
               fill: '#fbbf24',
               fontSize: 11,
@@ -97,19 +99,19 @@ export default function RiskCurveChart({ data }: RiskCurveChartProps) {
           />
           <Tooltip
             formatter={(value) => `${(Number(value) * 100).toFixed(1)}%`}
-            labelFormatter={(month) => `${month} months`}
+            labelFormatter={(month) => `${month} ${t('months')}`}
             contentStyle={{
-              backgroundColor: '#121c29',
-              border: '1px solid rgba(255,255,255,0.1)',
+              backgroundColor: 'var(--color-surface)',
+              border: '1px solid var(--color-border)',
               borderRadius: 12,
-              color: '#e2e8f0',
+              color: 'var(--color-text-base)',
             }}
-            labelStyle={{ color: '#e2e8f0' }}
+            labelStyle={{ color: 'var(--color-text-base)' }}
           />
           <Area
             type="monotone"
             dataKey="gastrostomy"
-            name="Nutrition event (gastrostomy marker or ≥10% weight loss)"
+            name={t('nutritionEventLabel')}
             stroke={colors.gastrostomy}
             strokeWidth={2}
             fill="url(#fillGastrostomy)"
@@ -119,7 +121,7 @@ export default function RiskCurveChart({ data }: RiskCurveChartProps) {
           <Area
             type="monotone"
             dataKey="niv"
-            name="Respiratory event (NIV indication proxy)"
+            name={t('respiratoryEventLabel')}
             stroke={colors.niv}
             strokeWidth={2}
             fill="url(#fillNiv)"
@@ -130,7 +132,7 @@ export default function RiskCurveChart({ data }: RiskCurveChartProps) {
             <Area
               type="monotone"
               dataKey="death"
-              name="Death before either event"
+              name={t('deathEventLabel')}
               stroke={colors.death}
               strokeWidth={2}
               fill="url(#fillDeath)"
@@ -144,32 +146,32 @@ export default function RiskCurveChart({ data }: RiskCurveChartProps) {
         <button
           type="button"
           onClick={() => toggle('gastrostomy')}
-          className="flex items-center gap-1.5 rounded-lg px-1.5 py-1 transition hover:bg-white/5"
+          className="flex items-center gap-1.5 rounded-lg px-1.5 py-1 transition hover:bg-[var(--color-overlay)]"
           style={{ color: colors.gastrostomy, opacity: hidden.gastrostomy ? 0.4 : 1 }}
         >
-          <StomachIcon size={16} title="Nutrition event" />
-          Nutrition event
+          <StomachIcon size={16} title={t('nutritionEventLabel')} />
+          {t('nutritionEventLabel')}
         </button>
         <button
           type="button"
           onClick={() => toggle('niv')}
-          className="flex items-center gap-1.5 rounded-lg px-1.5 py-1 transition hover:bg-white/5"
+          className="flex items-center gap-1.5 rounded-lg px-1.5 py-1 transition hover:bg-[var(--color-overlay)]"
           style={{ color: colors.niv, opacity: hidden.niv ? 0.4 : 1 }}
         >
-          <LungIcon size={16} title="Respiratory event" />
-          Respiratory event
+          <LungIcon size={16} title={t('respiratoryEventLabel')} />
+          {t('respiratoryEventLabel')}
         </button>
         {data.cifDeath && (
           <button
             type="button"
             onClick={() => toggle('death')}
-            className="flex items-center gap-1.5 rounded-lg px-1.5 py-1 transition hover:bg-white/5"
+            className="flex items-center gap-1.5 rounded-lg px-1.5 py-1 transition hover:bg-[var(--color-overlay)]"
             style={{ color: colors.death, opacity: hidden.death ? 0.4 : 1 }}
           >
-            Death before either event
+            {t('deathEventLabel')}
           </button>
         )}
-        <span className="ml-auto text-xs text-slate-500">Click a series to hide/show it</span>
+        <span className="ml-auto text-xs text-[var(--color-text-subtle)]">{t('clickSeriesHint')}</span>
       </div>
     </div>
   );

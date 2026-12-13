@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
 
 export default function LoginView() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const { login } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -16,7 +18,7 @@ export default function LoginView() {
       await login(email, password);
       navigate("/home");
     } catch {
-      setError("Invalid email or password.");
+      setError(t("invalidLogin"));
     }
   };
 
@@ -24,42 +26,42 @@ export default function LoginView() {
     <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center gap-5">
       <header>
         <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-300">
-          BitsxMarató · Research prototype
+          {t("researchPrototypeTag")}
         </span>
-        <h1 className="mt-2 font-display text-3xl font-semibold text-white">
-          Log in
+        <h1 className="mt-2 font-display text-3xl font-semibold text-[var(--color-text)]">
+          {t("logIn")}
         </h1>
       </header>
       <form
         onSubmit={handleSubmit}
-        className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#121c29] p-6 shadow-xl shadow-black/10"
+        className="flex flex-col gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-xl shadow-black/10"
       >
         <input
-          className="rounded-xl border border-white/10 bg-[#172331] px-3 py-2.5 text-sm text-white outline-none placeholder:text-slate-500 focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/10"
+          className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-raised)] px-3 py-2.5 text-sm text-[var(--color-text)] outline-none placeholder:text-[var(--color-text-subtle)] focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/10"
           type="email"
-          placeholder="Email"
+          placeholder={t("emailPlaceholder")}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
         <input
-          className="rounded-xl border border-white/10 bg-[#172331] px-3 py-2.5 text-sm text-white outline-none placeholder:text-slate-500 focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/10"
+          className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-raised)] px-3 py-2.5 text-sm text-[var(--color-text)] outline-none placeholder:text-[var(--color-text-subtle)] focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/10"
           type="password"
-          placeholder="Password"
+          placeholder={t("passwordPlaceholder")}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
         {error && <p className="text-sm text-red-400">{error}</p>}
         <button
           type="submit"
-          className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
+          className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-[var(--color-text)] transition hover:bg-emerald-600"
         >
-          Log in
+          {t("logIn")}
         </button>
       </form>
-      <p className="text-center text-sm text-slate-400">
-        No account?{" "}
+      <p className="text-center text-sm text-[var(--color-text-muted)]">
+        {t("noAccount")}{" "}
         <Link to="/signup" className="text-emerald-400">
-          Sign up
+          {t("signUp")}
         </Link>
       </p>
     </div>

@@ -1,6 +1,7 @@
 import type { FocusEvent } from 'react';
 import type { PatientDraft } from '../types/patient';
 import InfoIcon from './icons/InfoIcon';
+import { useLanguage } from '../context/LanguageContext';
 
 interface PatientFormProps {
   value: PatientDraft;
@@ -8,10 +9,10 @@ interface PatientFormProps {
 }
 
 const rowClass =
-  'flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#172331] px-3 py-2 text-sm text-slate-200';
+  'flex items-center justify-between gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-raised)] px-3 py-2 text-sm text-[var(--color-text-base)]';
 
 const controlClass =
-  'min-w-0 rounded-lg border border-white/10 bg-[#0f1925] px-2.5 py-1.5 text-sm text-slate-100 outline-none focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/20';
+  'min-w-0 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-sunken)] px-2.5 py-1.5 text-sm text-[var(--color-text-base)] outline-none focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/20';
 
 const selectOnFocus = (e: FocusEvent<HTMLInputElement>) => e.target.select();
 
@@ -72,12 +73,13 @@ function NumberField({
 }
 
 export default function PatientForm({ value, onChange }: PatientFormProps) {
+  const { t } = useLanguage();
   const pulmonaryMissing = value.fvcPercent === null && value.svcPercent === null;
 
   return (
     <div className="flex flex-col gap-2">
       <label className={rowClass}>
-        <span>Name</span>
+        <span>{t('fieldName')}</span>
         <input
           className={`${controlClass} w-28`}
           type="text"
@@ -87,7 +89,7 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
       </label>
 
       <label className={rowClass}>
-        <span>Age</span>
+        <span>{t('fieldAge')}</span>
         <NumberField
           className={`${controlClass} w-20 text-right`}
           min={1}
@@ -99,19 +101,19 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
       </label>
 
       <label className={rowClass}>
-        <span>Sex</span>
+        <span>{t('fieldSex')}</span>
         <select
           className={`${controlClass} w-28`}
           value={value.sexMale ? 'male' : 'female'}
           onChange={(e) => onChange({ ...value, sexMale: e.target.value === 'male' })}
         >
-          <option value="female">Female</option>
-          <option value="male">Male</option>
+          <option value="female">{t('female')}</option>
+          <option value="male">{t('male')}</option>
         </select>
       </label>
 
       <label className={rowClass}>
-        <span>Site of onset</span>
+        <span>{t('fieldSiteOfOnset')}</span>
         <select
           className={`${controlClass} w-32`}
           value={value.siteOfOnset}
@@ -122,14 +124,14 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
             })
           }
         >
-          <option value="bulbar">Bulbar</option>
-          <option value="limb">Limb</option>
-          <option value="bulbar_and_limb">Bulbar and limb</option>
+          <option value="bulbar">{t('bulbar')}</option>
+          <option value="limb">{t('limb')}</option>
+          <option value="bulbar_and_limb">{t('bulbarAndLimb')}</option>
         </select>
       </label>
 
       <label className={rowClass}>
-        <span>Months since onset</span>
+        <span>{t('fieldMonthsSinceOnset')}</span>
         <NumberField
           className={`${controlClass} w-20 text-right`}
           min={0.1}
@@ -141,11 +143,8 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
 
       <label className={rowClass}>
         <span className="flex items-center gap-1.5">
-          Q1 Speech
-          <InfoIcon
-            size={14}
-            title="ALSFRS item: speech clarity, 0 (unintelligible) to 4 (normal)."
-          />
+          {t('q1Speech')}
+          <InfoIcon size={14} title={t('q1SpeechInfo')} />
         </span>
         <NumberField
           className={`${controlClass} w-20 text-right`}
@@ -161,11 +160,8 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
 
       <label className={rowClass}>
         <span className="flex items-center gap-1.5">
-          Q2 Salivation
-          <InfoIcon
-            size={14}
-            title="ALSFRS item: excess saliva, 0 (severe drooling) to 4 (normal)."
-          />
+          {t('q2Salivation')}
+          <InfoIcon size={14} title={t('q2SalivationInfo')} />
         </span>
         <NumberField
           className={`${controlClass} w-20 text-right`}
@@ -181,11 +177,8 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
 
       <label className={rowClass}>
         <span className="flex items-center gap-1.5">
-          Q3 Swallowing
-          <InfoIcon
-            size={14}
-            title="ALSFRS-R item: ability to swallow, 0 (tube feeding only) to 4 (normal eating habits)."
-          />
+          {t('q3Swallowing')}
+          <InfoIcon size={14} title={t('q3SwallowingInfo')} />
         </span>
         <NumberField
           className={`${controlClass} w-20 text-right`}
@@ -201,11 +194,8 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
 
       <label className={rowClass}>
         <span className="flex items-center gap-1.5">
-          R1 Dyspnea
-          <InfoIcon
-            size={14}
-            title="ALSFRS-R item: breathlessness, 0 (constant, at rest) to 4 (none). ALSFRS-R only; mark Unknown if not assessed."
-          />
+          {t('r1Dyspnea')}
+          <InfoIcon size={14} title={t('r1DyspneaInfo')} />
         </span>
         <span className="flex items-center gap-2">
           <NumberField
@@ -221,6 +211,7 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
           />
           <label className="flex items-center gap-1 text-xs">
             <input
+              className="size-4 accent-emerald-600"
               type="checkbox"
               checked={value.alsfrs.r1Dyspnea === null}
               onChange={(e) =>
@@ -230,18 +221,15 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
                 })
               }
             />
-            Unknown
+            {t('unknown')}
           </label>
         </span>
       </label>
 
       <label className={rowClass}>
         <span className="flex items-center gap-1.5">
-          R2 Orthopnea
-          <InfoIcon
-            size={14}
-            title="ALSFRS-R item: breathlessness lying down, 0 (unable to sleep lying down) to 4 (none). ALSFRS-R only; mark Unknown if not assessed."
-          />
+          {t('r2Orthopnea')}
+          <InfoIcon size={14} title={t('r2OrthopneaInfo')} />
         </span>
         <span className="flex items-center gap-2">
           <NumberField
@@ -257,6 +245,7 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
           />
           <label className="flex items-center gap-1 text-xs">
             <input
+              className="size-4 accent-emerald-600"
               type="checkbox"
               checked={value.alsfrs.r2Orthopnea === null}
               onChange={(e) =>
@@ -266,13 +255,13 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
                 })
               }
             />
-            Unknown
+            {t('unknown')}
           </label>
         </span>
       </label>
 
       <label className={rowClass}>
-        <span>Weight (kg)</span>
+        <span>{t('weightKg')}</span>
         <span className="flex items-center gap-2">
           <NumberField
             className={`${controlClass} w-16 text-right`}
@@ -284,19 +273,20 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
           />
           <label className="flex items-center gap-1 text-xs">
             <input
+              className="size-4 accent-emerald-600"
               type="checkbox"
               checked={value.baseWeightKg === null}
               onChange={(e) =>
                 onChange({ ...value, baseWeightKg: e.target.checked ? null : 20 })
               }
             />
-            Unknown
+            {t('unknown')}
           </label>
         </span>
       </label>
 
       <label className={rowClass}>
-        <span>FVC %</span>
+        <span>{t('fvcPercent')}</span>
         <NumberField
           className={`${controlClass} w-20 text-right`}
           min={0}
@@ -308,7 +298,7 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
       </label>
 
       <label className={rowClass}>
-        <span>SVC %</span>
+        <span>{t('svcPercent')}</span>
         <NumberField
           className={`${controlClass} w-20 text-right`}
           min={0}
@@ -318,15 +308,15 @@ export default function PatientForm({ value, onChange }: PatientFormProps) {
           onChangeValue={(svcPercent) => onChange({ ...value, svcPercent })}
         />
       </label>
-      <p className="text-xs text-neutral-400">
-        If both are entered, FVC is used.
+      <p className="text-xs text-[var(--color-text-muted)]">
+        {t('fvcSvcHint')}
         {pulmonaryMissing && (
-          <span className="ml-1 text-amber-500">Enter FVC or SVC — at least one is required.</span>
+          <span className="ml-1 text-amber-500">{t('fvcSvcRequired')}</span>
         )}
       </p>
 
       <label className={rowClass}>
-        <span>Riluzole use</span>
+        <span>{t('riluzoleUse')}</span>
         <input
           className="size-4 accent-emerald-600"
           type="checkbox"

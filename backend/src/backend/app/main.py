@@ -1,3 +1,4 @@
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import Cookie, Depends, FastAPI, HTTPException, Request
@@ -30,9 +31,13 @@ app = FastAPI(
     title="ALS Clinical Decision Support API (research prototype)", lifespan=lifespan
 )
 
+origins = ["http://localhost:5173"]
+if frontend_url := os.environ.get("FRONTEND_URL"):
+    origins.append(frontend_url)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["Content-Type"],

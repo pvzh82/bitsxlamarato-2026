@@ -1,5 +1,6 @@
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
 
 export default function RequireAuth({
   children,
@@ -7,7 +8,8 @@ export default function RequireAuth({
   children: React.ReactNode;
 }) {
   const { doctor, loading } = useAuth();
-  if (loading) return <p>Loading...</p>;
+  const { t } = useLanguage();
+  if (loading) return <p>{t("loadingGeneric")}</p>;
   if (!doctor) return <Navigate to="/login" replace />;
   return <>{children}</>;
 }

@@ -7,8 +7,53 @@
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
 }
 
+:root,
+[data-theme="dark"] {
+  --ambient-1: rgba(16, 185, 129, 0.22);
+  --ambient-2: rgba(5, 150, 105, 0.18);
+  --ambient-3: rgba(6, 95, 70, 0.25);
+  --color-bg: #0b121c;
+  --color-surface: #121c29;
+  --color-surface-sunken: #0f1925;
+  --color-surface-raised: #172331;
+  --color-surface-hover: #1a2938;
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-border-subtle: rgba(255, 255, 255, 0.05);
+  --color-border-strong: rgba(255, 255, 255, 0.15);
+  --color-overlay: rgba(255, 255, 255, 0.05);
+  --color-overlay-faint: rgba(255, 255, 255, 0.03);
+  --color-overlay-strong: rgba(255, 255, 255, 0.1);
+  --color-text: #ffffff;
+  --color-text-base: #f1f5f9;
+  --color-text-dim: #cbd5e1;
+  --color-text-muted: #94a3b8;
+  --color-text-subtle: #64748b;
+}
+
+[data-theme="light"] {
+  --ambient-1: rgba(16, 185, 129, 0.14);
+  --ambient-2: rgba(5, 150, 105, 0.1);
+  --ambient-3: rgba(13, 148, 136, 0.12);
+  --color-bg: #f4f6f8;
+  --color-surface: #ffffff;
+  --color-surface-sunken: #eef1f5;
+  --color-surface-raised: #f6f8fa;
+  --color-surface-hover: #e9edf2;
+  --color-border: rgba(15, 23, 42, 0.1);
+  --color-border-subtle: rgba(15, 23, 42, 0.06);
+  --color-border-strong: rgba(15, 23, 42, 0.16);
+  --color-overlay: rgba(15, 23, 42, 0.04);
+  --color-overlay-faint: rgba(15, 23, 42, 0.03);
+  --color-overlay-strong: rgba(15, 23, 42, 0.08);
+  --color-text: #0f172a;
+  --color-text-base: #1e293b;
+  --color-text-dim: #334155;
+  --color-text-muted: #64748b;
+  --color-text-subtle: #94a3b8;
+}
+
 body {
-  background: #061412;
+  background: var(--color-bg);
 }
 
 .ambient-bg {
@@ -16,14 +61,8 @@ body {
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.35), transparent 45%),
-    radial-gradient(circle at 85% 15%, rgba(5, 150, 105, 0.28), transparent 50%),
-    radial-gradient(circle at 50% 95%, rgba(6, 95, 70, 0.4), transparent 55%);
+    radial-gradient(circle at 15% 20%, var(--ambient-1), transparent 45%),
+    radial-gradient(circle at 85% 15%, var(--ambient-2), transparent 50%),
+    radial-gradient(circle at 50% 95%, var(--ambient-3), transparent 55%);
   filter: blur(40px);
-}
-
-.glass-panel {
-  background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
 }

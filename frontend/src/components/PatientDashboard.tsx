@@ -7,6 +7,8 @@ import NotApplicableNotice from "./NotApplicableNotice";
 import { updatePatient, deletePatient } from "../api/patients";
 import { getPrediction, PredictionInputError } from "../api/prediction";
 import { getValidationErrors } from "../lib/validatePatient";
+import { useLanguage } from "../context/LanguageContext";
+import type { TranslationKey } from "../i18n/translations";
 import type {
   Patient,
   PatientDraft,
@@ -21,17 +23,18 @@ interface PatientDashboardProps {
 
 function summarize(
   prediction: PredictionResponse & { eligible: true },
+  t: (key: TranslationKey, vars?: Record<string, string | number>) => string,
 ): string {
   const { timesMonths, cifGastrostomy, cifNiv } = prediction;
   for (let i = 0; i < timesMonths.length; i++) {
     if (cifGastrostomy[i] > cifNiv[i]) {
-      return `At ${timesMonths[i]} months, nutrition-event risk exceeds respiratory-event risk`;
+      return t("summaryNutritionExceeds", { m: timesMonths[i] });
     }
     if (cifNiv[i] > cifGastrostomy[i]) {
-      return `At ${timesMonths[i]} months, respiratory-event risk exceeds nutrition-event risk`;
+      return t("summaryRespiratoryExceeds", { m: timesMonths[i] });
     }
   }
-  return "Similar risk between nutrition and respiratory events";
+  return t("summarySimilar");
 }
 
 type Status =
@@ -55,14 +58,15 @@ export default function PatientDashboard({
   patient,
   onSaved,
 }: PatientDashboardProps) {
+  const { t } = useLanguage();
   const [input, setInput] = useState<PatientDraft>(patient);
   const [status, setStatus] = useState<Status>({ kind: "loading" });
   const abortRef = useRef<AbortController | null>(null);
   const navigate = useNavigate();
-  const errors = getValidationErrors(input);
+  const errors = getValidationErrors(input, t);
 
   const handleDelete = () => {
-    if (!window.confirm(`Delete ${patient.name}? This cannot be undone.`)) return;
+    if (!window.confirm(t("confirmDelete", { name: patient.name }))) return;
     deletePatient(patient.id).then(() => navigate("/patients"));
   };
 
@@ -92,43 +96,70 @@ export default function PatientDashboard({
           if (controller.signal.aborted) return;
           const message =
             err instanceof PredictionInputError
-              ? "Invalid input — check the form."
-              : "Could not reach the prediction service.";
+              ? t("invalidInputCheckForm")
+              : t("couldNotReachPrediction");
           setStatus({ kind: "error", message });
         });
     }, 400);
     return () => clearTimeout(timeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [input]);
 
   const { score, max } = partialAlsfrsScore(input.alsfrs);
+  const prediction =
+    status.kind === "ready" && status.prediction.eligible ? status.prediction : null;
 
   return (
     <div className="flex flex-col gap-5">
-      <section className="grid grid-cols-2 gap-4">
-        <div className="rounded-2xl border border-white/10 bg-[#121c29] p-5 shadow-xl shadow-black/10">
-          <p className="text-xs font-medium text-slate-400">
-            Current score (bulbar + respiratory subset)
+      <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-xl shadow-black/10">
+          <p className="text-xs font-medium text-[var(--color-text-muted)]">
+            {t("currentScoreSubset")}
           </p>
-          <p className="mt-2 font-display text-3xl font-semibold text-white">
+          <p className="mt-2 font-display text-3xl font-semibold text-[var(--color-text)]">
             {score} / {max}
           </p>
         </div>
-        <div className="rounded-2xl border border-white/10 bg-[#121c29] p-5 shadow-xl shadow-black/10">
-          <p className="text-xs font-medium text-slate-400">Symptom duration</p>
-          <p className="mt-2 font-display text-3xl font-semibold text-white">
-            {input.monthsSinceOnset ?? "—"} months
+        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-xl shadow-black/10">
+          <p className="text-xs font-medium text-[var(--color-text-muted)]">{t("symptomDuration")}</p>
+          <p className="mt-2 font-display text-3xl font-semibold text-[var(--color-text)]">
+            {input.monthsSinceOnset ?? "—"} {t("months")}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-xl shadow-black/10">
+          <p className="text-xs font-medium text-[var(--color-text-muted)]">{t("nutritionRiskScore")}</p>
+          <p
+            className={`mt-2 font-display text-3xl font-semibold ${
+              prediction && prediction.nutritionRiskScore > 0
+                ? "text-amber-400"
+                : "text-[var(--color-text)]"
+            }`}
+          >
+            {prediction ? prediction.nutritionRiskScore.toFixed(2) : "—"}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-xl shadow-black/10">
+          <p className="text-xs font-medium text-[var(--color-text-muted)]">{t("respiratoryRiskScore")}</p>
+          <p
+            className={`mt-2 font-display text-3xl font-semibold ${
+              prediction && prediction.respiratoryRiskScore > 0
+                ? "text-amber-400"
+                : "text-[var(--color-text)]"
+            }`}
+          >
+            {prediction ? prediction.respiratoryRiskScore.toFixed(2) : "—"}
           </p>
         </div>
       </section>
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
-      <aside className="rounded-2xl border border-white/10 bg-[#121c29] p-5 shadow-xl shadow-black/10">
-        <div className="mb-5 border-b border-white/10 pb-4">
+      <aside className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-xl shadow-black/10">
+        <div className="mb-5 border-b border-[var(--color-border)] pb-4">
           <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-300">
-            Patient record
+            {t("patientRecord")}
           </span>
-          <h2 className="mt-2 font-display text-lg font-semibold text-white">
-            Patient details
+          <h2 className="mt-2 font-display text-lg font-semibold text-[var(--color-text)]">
+            {t("patientDetails")}
           </h2>
         </div>
         <PatientForm value={input} onChange={setInput} />
@@ -137,16 +168,16 @@ export default function PatientDashboard({
           type="button"
           disabled={errors.length > 0}
           onClick={handleSave}
-          className="mt-5 w-full rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-emerald-700 cursor-pointer"
+          className="mt-5 w-full rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-[var(--color-text)] transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-emerald-700 cursor-pointer"
         >
-          Save changes
+          {t("saveChanges")}
         </button>
         <button
           type="button"
           onClick={handleDelete}
           className="mt-2 w-full rounded-xl border border-red-400/20 bg-red-400/10 px-4 py-2.5 text-sm font-semibold text-red-300 transition hover:bg-red-400/20 cursor-pointer"
         >
-          Delete patient
+          {t("deletePatient")}
         </button>
       </aside>
 
@@ -160,20 +191,20 @@ export default function PatientDashboard({
         )}
 
         {status.kind === "loading" && (
-          <p className="rounded-xl border border-white/10 bg-[#121c29] p-5 text-sm text-slate-300">
-            Loading prediction...
+          <p className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 text-sm text-[var(--color-text-dim)]">
+            {t("loadingPrediction")}
           </p>
         )}
 
         {status.kind === "error" && (
-          <div className="rounded-2xl border border-red-400/20 bg-[#121c29] p-5">
+          <div className="rounded-2xl border border-red-400/20 bg-[var(--color-surface)] p-5">
             <p className="text-sm text-red-200">{status.message}</p>
             <button
               type="button"
               onClick={() => setInput({ ...input })}
-              className="mt-3 rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white transition hover:bg-emerald-600"
+              className="mt-3 rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-[var(--color-text)] transition hover:bg-emerald-600"
             >
-              Retry
+              {t("retry")}
             </button>
           </div>
         )}
@@ -186,23 +217,23 @@ export default function PatientDashboard({
 
         {status.kind === "ready" && status.prediction.eligible && (
           <>
-            <section className="rounded-2xl border border-white/10 bg-[#121c29] p-5 shadow-xl shadow-black/10 sm:p-6">
+            <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-xl shadow-black/10 sm:p-6">
               <div className="mb-5">
                 <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-300">
-                  Individual estimate
+                  {t("individualEstimate")}
                 </span>
-                <h2 className="mt-2 font-display text-lg font-semibold text-white">
-                  Risk estimate
+                <h2 className="mt-2 font-display text-lg font-semibold text-[var(--color-text)]">
+                  {t("riskEstimate")}
                 </h2>
               </div>
-              <p className="mb-5 font-display text-lg font-medium leading-7 text-slate-100">
-                {summarize(status.prediction)}
+              <p className="mb-5 font-display text-lg font-medium leading-7 text-[var(--color-text-base)]">
+                {summarize(status.prediction, t)}
               </p>
               <RiskCurveChart data={status.prediction} />
             </section>
-            <aside className="rounded-2xl border border-white/10 bg-[#121c29] p-5 shadow-xl shadow-black/10 sm:p-6">
-              <h2 className="mb-4 font-display text-lg font-semibold text-white">
-                Factors
+            <aside className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-xl shadow-black/10 sm:p-6">
+              <h2 className="mb-4 font-display text-lg font-semibold text-[var(--color-text)]">
+                {t("factors")}
               </h2>
               <DriverList
                 drivers={status.prediction.drivers}
@@ -221,7 +252,7 @@ export default function PatientDashboard({
         )}
 
         {status.kind === "ready" && (
-          <p className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.06] p-4 text-sm leading-6 text-slate-300">
+          <p className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.06] p-4 text-sm leading-6 text-[var(--color-text-dim)]">
             {status.prediction.note}
           </p>
         )}
