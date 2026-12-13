@@ -7,7 +7,13 @@ from .auth import router as auth_router
 from .auth import verify_session_cookie, COOKIE_NAME
 from .db import init_db
 from .models import Patient, PatientInput
-from .patients_repo import create_patient, get_patient, list_patients, update_patient
+from .patients_repo import (
+    create_patient,
+    delete_patient,
+    get_patient,
+    list_patients,
+    update_patient,
+)
 from .predict import MODEL_DIR, Predictor
 from .predict import router as predict_router
 
@@ -28,7 +34,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT"],
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["Content-Type"],
 )
 
@@ -76,3 +82,9 @@ def update_patient_endpoint(
     if patient is None:
         raise HTTPException(status_code=404)
     return patient
+
+
+@app.delete("/patients/{id}", status_code=204)
+def delete_patient_endpoint(id: str, doctor_id: str = Depends(current_doctor_id)) -> None:
+    if not delete_patient(doctor_id, id):
+        raise HTTPException(status_code=404)

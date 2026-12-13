@@ -148,3 +148,14 @@ def update_patient(doctor_id: str, id: str, input: PatientInput) -> Patient | No
         if result.rowcount == 0:
             return None
     return get_patient(doctor_id, id)
+
+
+def delete_patient(doctor_id: str, id: str) -> bool:
+    if not _is_valid_uuid(id):
+        return False
+    with get_connection() as conn:
+        result = conn.execute(
+            "DELETE FROM patients WHERE id = %s AND doctor_id = %s",
+            (id, doctor_id),
+        )
+        return result.rowcount > 0
